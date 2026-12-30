@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASTERPLAN 500 HA — Jasinga Lion River City | Kota Mandiri Hijau Ikonik (3D Interactive)</title>
+  <style>
+    :root {
+      --bg-glass: rgba(11, 16, 26, 0.80);
+      --bg-glass-heavy: rgba(9, 13, 22, 0.92);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --gold: #d9a441;
+      --gold-bright: #f7cd73;
+      --gold-soft: rgba(217, 164, 65, 0.22);
+      --text-main: #f5f7fa;
+      --text-muted: #9faab8;
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0b111c;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #pins-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .zone-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 17, 27, 0.86);
+      border: 1.5px solid var(--pin-color, #d9a441);
+      border-radius: 999px;
+      padding: 4px 10px 4px 4px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .zone-pin:hover,
+    .zone-pin.active {
+      background: rgba(24, 28, 38, 0.97);
+      transform: translate(-50%, -108%) scale(1.08);
+      box-shadow: 0 10px 28px rgba(217, 164, 65, 0.5);
+      z-index: 15;
+    }
+
+    .zone-pin::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 7px 5px 0 5px;
+      border-style: solid;
+      border-color: var(--pin-color, #d9a441) transparent transparent transparent;
+    }
+
+    .pin-letter {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--pin-color, #d9a441);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .pin-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3f5f8;
+      letter-spacing: 0.02em;
+    }
+
+    .pin-ha {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      opacity: 0.9;
+    }
+
+    /* Left Sidebar: Masterplan 500 Ha A-J */
+    .left-sidebar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      width: 320px;
+      max-height: calc(100vh - 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .card-glass {
+      pointer-events: auto;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+
+    .zona-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #d3a344, #9c6f18);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+
+    .header-title {
+      font-size: 17.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #f9d58b;
+      letter-spacing: 0.01em;
+    }
+
+    .header-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e6ebf2;
+      margin-top: 2px;
+      margin-bottom: 5px;
+    }
+
+    .pillars-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+
+    .pillar-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(217, 164, 65, 0.16);
+      border: 1px solid rgba(217, 164, 65, 0.35);
+      color: #ffe09e;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .stat-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .stat-lbl {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .zones-list-card {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px;
+    }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold-bright);
+      margin-bottom: 3px;
+      padding: 0 3px;
+    }
+
+    .zone-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .zone-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .zone-item.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .zone-item .letter {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .zone-item .info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .zone-item .top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zone-item .name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f2f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zone-item .ha-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    .zone-item .mini-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Active Zone Spotlight Card */
+    .detail-popup {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      width: min(540px, calc(100vw - 32px));
+      background: var(--bg-glass-heavy);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(217, 164, 65, 0.55);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .detail-popup.visible {
+      display: flex;
+    }
+
+    .detail-letter {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .detail-body { flex: 1; }
+    .detail-body h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 3px;
+    }
+    .detail-body p {
+      font-size: 12px;
+      color: #d6dde7;
+      line-height: 1.45;
+    }
+    .detail-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(217, 164, 65, 0.22);
+      border: 1px solid var(--gold);
+      color: #ffe2a4;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .detail-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Right Control Panel */
+    .right-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 274px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .btn-grid.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    button.ctrl-btn, a.ctrl-link {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    button.ctrl-btn:hover, a.ctrl-link:hover {
+      background: var(--btn-hover);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    button.ctrl-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #ffe2a4;
+    }
+
+    .hint-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 15px;
+      white-space: nowrap;
+    }
+    .hint-bar strong { color: #fff; }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #0b111c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.55s ease;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(217, 164, 65, 0.2);
+      border-top-color: var(--gold-bright);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 920px) {
+      .left-sidebar { width: 250px; }
+      .zones-list-card { max-height: 35vh; }
+      .right-panel { width: 230px; }
+      .hint-bar { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+        "loop-subdivision": "./vendor/LoopSubdivision.js",
+        "seamless-textures": "./vendor/SeamlessTextures.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div style="font-size: 13px; color: #f7cd73; font-weight: 700;">Membangun Masterplan 500 Ha — Jasinga Lion River City (Zona A–J)...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div id="pins-layer"></div>
+
+  <!-- Left Panel: 500 Ha Masterplan Identity & 10 Zones A-J -->
+  <div class="left-sidebar">
+    <div class="card-glass">
+      <span class="zona-badge">MASTERPLAN 500 HA · KOTA MANDIRI</span>
+      <div class="header-title">JASINGA LION RIVER CITY</div>
+      <div class="header-sub">Kota Mandiri Hijau Ikonik — Kabupaten Bogor</div>
+      <div class="pillars-row">
+        <span class="pillar-tag">SINGA</span>
+        <span class="pillar-tag">SUNGAI</span>
+        <span class="pillar-tag">HIJAU</span>
+        <span class="pillar-tag">MAJU</span>
+        <span class="pillar-tag">MANDIRI</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">500 Ha</div>
+          <div class="stat-lbl">Total Kawasan</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">Zona A–J</div>
+          <div class="stat-lbl">10 Distrik Terpadu</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">River City</div>
+          <div class="stat-lbl">Koridor Sungai</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-glass zones-list-card">
+      <div class="section-title">10 Zona Masterplan (Klik untuk Terbang)</div>
+      <div id="zone-buttons-container" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+  </div>
+
+  <!-- Active Zone Detail Popup -->
+  <div id="detail-popup" class="detail-popup">
+    <div id="detail-letter" class="detail-letter">A</div>
+    <div class="detail-body">
+      <h3 id="detail-title">LION GATE & LANDMARK (20 Ha)</h3>
+      <p id="detail-desc"></p>
+      <a id="detail-zonab-btn" href="./zona-b-detail.html" class="detail-link" style="display:none;">
+        Buka Mode Detail Close-Up Khusus Zona B (55 Ha) →
+      </a>
+    </div>
+    <button id="detail-close" class="detail-close" title="Tutup">✕</button>
+  </div>
+
+  <!-- Right Panel: Subdivision, Seamless UV, Atmosphere & Camera -->
+  <div class="right-panel card-glass">
+    <div class="ctrl-group">
+      <div class="section-title">Subdivision Surface & UV Seamless</div>
+      <div class="btn-grid">
+        <button data-subdiv="0" class="ctrl-btn subdiv-btn">0x Cage</button>
+        <button data-subdiv="1" class="ctrl-btn subdiv-btn">1x Smooth</button>
+        <button data-subdiv="2" class="ctrl-btn subdiv-btn active">2x Ultra</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);font-size:10px;">
+        <span style="color:#9faab8;">Mesh Aktif:</span>
+        <strong id="poly-counter" style="color:#f7cd73;">Menghitung...</strong>
+      </div>
+      <div class="btn-grid two">
+        <button id="toggle-subwire" class="ctrl-btn">Wireframe Subsurf</button>
+        <button id="toggle-uvcheck" class="ctrl-btn">Inspeksi UV Grid</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="section-title">Suasana Pencahayaan</div>
+      <div class="btn-grid">
+        <button id="time-day" class="ctrl-btn active">Siang Hijau</button>
+        <button id="time-golden" class="ctrl-btn">Sore Emas</button>
+        <button id="time-night" class="ctrl-btn">Malam Kota</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="section-title">Kamera Cepat 500 Ha</div>
+      <div class="btn-grid two">
+        <button data-preset="poster" class="ctrl-btn preset-btn active">View Poster 500 Ha</button>
+        <button data-preset="topmap" class="ctrl-btn preset-btn">Peta Masterplan</button>
+        <button data-preset="liongate" class="ctrl-btn preset-btn">Gerbang Singa (A)</button>
+        <button data-preset="cbd" class="ctrl-btn preset-btn">Pulau CBD (B)</button>
+        <button data-preset="lake" class="ctrl-btn preset-btn">Danau Resort (H)</button>
+        <button data-preset="stadium" class="ctrl-btn preset-btn">Sport & Medis (G/I)</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="section-title">Layer Masterplan</div>
+      <div class="btn-grid two">
+        <button id="toggle-pins" class="ctrl-btn active">Pin A–J: ON</button>
+        <button id="toggle-border" class="ctrl-btn active">Batas 500Ha: ON</button>
+        <button id="toggle-sim" class="ctrl-btn active">Animasi: ON</button>
+        <button id="toggle-orbit" class="ctrl-btn">Putar Otomatis</button>
+      </div>
+      <a href="./zona-b-detail.html" class="ctrl-link" style="margin-top:3px;border-color:rgba(217,164,65,0.45);color:#ffe09e;">
+        🔍 Mode Fokus Khusus Zona B (55 Ha) →
+      </a>
+    </div>
+  </div>
+
+  <div class="hint-bar">
+    <span><strong>Klik Pin A–J:</strong> Fokus Distrik</span>
+    <span><strong>Klik Kiri + Geser:</strong> Putar 360°</span>
+    <span><strong>Scroll:</strong> Zoom Kota</span>
+    <span><strong>Klik Kanan + Geser:</strong> Geser Peta</span>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { LoopSubdivision } from 'loop-subdivision';
+    import {
+      createSeamlessCurtainWallPBR,
+      createSeamlessPodiumPBR,
+      createSeamlessTravertinePBR,
+      createSeamlessArchConcretePBR,
+      createSeamlessTeakDeckPBR,
+      createSeamlessAsphaltPBR,
+      createSeamlessGrassPBR,
+      createUVCheckerTexture,
+      applyContourExtrudeUVs,
+      applyPolarRingUVs,
+      applyTriplanarBoxUVs,
+      applyPlanarMetricUVs
+    } from 'seamless-textures';
+
+    // =========================================================================
+    // 1. ALL 10 OFFICIAL ZONES OF MASTERPLAN 500 HA (A - J, TOTAL 500 HA)
+    // =========================================================================
+    const ZONES = [
+      {
+        id: 'A',
+        ha: '20 Ha',
+        color: '#6b3fa0',
+        name: 'LION GATE & LANDMARK',
+        short: 'Gerbang utama kota, dua patung singa emas raksasa & plaza',
+        desc: 'Gerbang utama kebanggaan Jasinga Lion River City dengan dua patung Singa Emas raksasa di atas gapura lengkung tiga lorong, boulevard utama 6 lajur, air mancur sambutan, visitor center, dan pos keamanan terpadu.',
+        pinPos: [-124, 21, 128],
+        camPos: [-124, 22, 188],
+        camTarget: [-124, 9, 120]
+      },
+      {
+        id: 'B',
+        ha: '55 Ha',
+        color: '#1f5fa8',
+        name: 'CBD & PUSAT BISNIS',
+        short: 'Pulau bisnis bundar, Icon Tower, office cluster, mall & MICE',
+        desc: 'Jantung ekonomi pulau bundar CBD yang dikelilingi kanal sungai melingkar: Central Fountain Plaza, Icon Tower tertinggi, klaster menara perkantoran Grade-A, Lion Mall, Lion Hotel, Convention Hall beratap gelombang, dan 8 jembatan.',
+        pinPos: [18, 69, -22],
+        camPos: [18, 52, 82],
+        camTarget: [18, 16, -18]
+      },
+      {
+        id: 'C',
+        ha: '120 Ha',
+        color: '#238443',
+        name: 'HUNIAN PREMIUM',
+        short: 'Cluster villa mewah, townhouse, danau kecil, clubhouse & masjid',
+        desc: 'Kawasan hunian eksklusif terluas (120 Ha) di semenanjung sungai utara dengan cluster villa tepi air, townhouse tropis, dua danau kecil (pocket lakes), luxury clubhouse, masjid lingkungan berkubah emas, dan taman privat.',
+        pinPos: [54, 15, -126],
+        camPos: [76, 46, -56],
+        camTarget: [48, 4, -128]
+      },
+      {
+        id: 'D',
+        ha: '80 Ha',
+        color: '#c9941a',
+        name: 'HUNIAN MENENGAH & KARYAWAN',
+        short: 'Rumah tapak, apartemen low-rise, sekolah, klinik & pasar modern',
+        desc: 'Kawasan hunian nyaman dan terintegrasi berkapasitas besar terdiri dari ribuan rumah tapak modern, apartemen low-rise 5 lantai, sekolah lingkungan, klinik keluarga, pasar modern bersih, dan lapangan olahraga warga.',
+        pinPos: [-78, 14, -44],
+        camPos: [-112, 48, 16],
+        camTarget: [-76, 4, -46]
+      },
+      {
+        id: 'E',
+        ha: '75 Ha',
+        color: '#cc5c22',
+        name: 'AGRO INDUSTRIAL & FOOD ESTATE',
+        short: 'Gudang pangan, cold storage, pengolahan hasil tani & logistik',
+        desc: 'Kawasan industri pangan ramah lingkungan dilengkapi gudang pangan bentang lebar berpanel surya, cold storage, silo pengolahan beras & jagung, pabrik pakan/pupuk organik, serta hub logistik hasil pertanian Jasinga.',
+        pinPos: [-114, 15, -138],
+        camPos: [-158, 48, -76],
+        camTarget: [-112, 4, -138]
+      },
+      {
+        id: 'F',
+        ha: '35 Ha',
+        color: '#1b8a99',
+        name: 'EDUCATION & TRAINING CENTER',
+        short: 'Kampus vokasi, sekolah unggulan, inkubator & riset agroteknologi',
+        desc: 'Pusat pendidikan modern mencakup kampus vokasi, sekolah unggulan, kubah kaca greenhouse riset agroteknologi, kolam riset bio-akuakultur, inkubator bisnis, serta lapangan sepak bola kampus.',
+        pinPos: [-138, 15, 24],
+        camPos: [-186, 40, 74],
+        camTarget: [-138, 4, 22]
+      },
+      {
+        id: 'G',
+        ha: '25 Ha',
+        color: '#c4312b',
+        name: 'MEDICAL & HEALTH HUB',
+        short: 'Rumah sakit modern ber-helipad, klinik spesialis & emergency',
+        desc: 'Pusat layanan kesehatan terpadu dengan gedung rumah sakit rujukan modern berfasad lengkung, helipad medis darurat di puncak atap, medical plaza, klinik spesialis, apotek 24 jam, dan taman penyembuhan tepi sungai.',
+        pinPos: [132, 20, 8],
+        camPos: [182, 38, 58],
+        camTarget: [130, 7, 8]
+      },
+      {
+        id: 'H',
+        ha: '45 Ha',
+        color: '#1e73be',
+        name: 'RIVERWALK, DANAU & RESORT',
+        short: 'Danau buatan besar, 3 air mancur, riverwalk cafe & resort keluarga',
+        desc: 'Destinasi wisata tepi air utama di selatan CBD berupa danau buatan luas dengan tiga air mancur tinggi ikonik, boardwalk kayu melingkar, jogging track, kafe & restoran terapung, serta cottage resort keluarga.',
+        pinPos: [-6, 16, 96],
+        camPos: [-8, 38, 174],
+        camTarget: [-6, 3, 94]
+      },
+      {
+        id: 'I',
+        ha: '45 Ha',
+        color: '#5b8c2a',
+        name: 'SPORT CENTER & GREEN PARK',
+        short: 'Stadion mini, lintasan lari, lapangan tenis/basket & amphitheater',
+        desc: 'Kawasan olahraga dan ruang terbuka hijau kota dilengkapi stadion mini beratap tribun lengkung, lapangan sepak bola & lintasan atletik merah, lapangan tenis & basket, amphitheater terbuka, serta taman acara publik.',
+        pinPos: [126, 14, 98],
+        camPos: [126, 42, 168],
+        camTarget: [126, 3, 98]
+      },
+      {
+        id: 'J',
+        ha: '20 Ha',
+        color: '#52606d',
+        name: 'UTILITIES & SERVICE AREA',
+        short: 'WTP air bersih, IPAL terpadu, PLTS energi mandiri, TPS & workshop',
+        desc: 'Pusat infrastruktur mandiri Kota Jasinga: instalasi pengolahan air bersih (WTP) & kolam klarifikasi IPAL bundar, gardu induk & ladang panel surya (PLTS), TPS daur ulang terpadu, serta gudang pemeliharaan kota.',
+        pinPos: [174, 14, 98],
+        camPos: [215, 40, 156],
+        camTarget: [172, 3, 98]
+      }
+    ];
+
+    // =========================================================================
+    // 2. SUBDIVISION SURFACE REGISTRY (0x CAGE / 1x SMOOTH / 2x ULTRA)
+    // =========================================================================
+    const subdivEntries = [];
+    let currentSubdivLevel = 2;
+
+    function createSubdivMesh(baseCageGeo, material, maxLevel = 2, creaseAngle = Math.PI) {
+      const mesh = new THREE.Mesh(baseCageGeo, material);
+      subdivEntries.push({ targets: [mesh], baseGeo: baseCageGeo, maxLevel, creaseAngle, cache: {} });
+      return mesh;
+    }
+
+    function registerSharedSubdiv(targets, baseCageGeo, maxLevel = 2, creaseAngle = Math.PI) {
+      subdivEntries.push({ targets, baseGeo: baseCageGeo, maxLevel, creaseAngle, cache: {} });
+    }
+
+    function applySubdivisionLevel(level) {
+      currentSubdivLevel = level;
+      for (let i = 0; i < subdivEntries.length; i++) {
+        const entry = subdivEntries[i];
+        const eff = Math.min(level, entry.maxLevel);
+        let geo = entry.cache[eff];
+        if (!geo) {
+          geo = LoopSubdivision.modify(entry.baseGeo, eff, { creaseAngle: entry.creaseAngle });
+          entry.cache[eff] = geo;
+        }
+        for (let k = 0; k < entry.targets.length; k++) {
+          entry.targets[k].geometry = geo;
+        }
+      }
+      updatePolygonCounter();
+    }
+
+    function updatePolygonCounter() {
+      let totalTris = 0;
+      scene.traverse((obj) => {
+        if (obj.isMesh && obj.geometry && obj.geometry.attributes.position) {
+          const g = obj.geometry;
+          const tri = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+          totalTris += tri * (obj.isInstancedMesh ? obj.count : 1);
+        }
+      });
+      const el = document.getElementById('poly-counter');
+      if (el) el.textContent = `${Math.round(totalTris).toLocaleString('id-ID')} Tris (${currentSubdivLevel}x)`;
+    }
+
+    // =========================================================================
+    // 3. SCENE, RENDERER, CAMERA & SKY HDR ENVIRONMENT (PMREM)
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xc8dfef, 0.00078);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1.0, 1800);
+    // Exact aerial bird's-eye angle matching the 500 Ha Masterplan Poster!
+    camera.position.set(-14, 182, 318);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(6, 0, -8);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.maxPolarAngle = Math.PI / 2 - 0.025;
+    controls.minDistance = 16;
+    controls.maxDistance = 560;
+
+    const deg = THREE.MathUtils.degToRad;
+
+    const skyUniforms = {
+      uTopColor:     { value: new THREE.Color(0x1b63c4) },
+      uMidColor:     { value: new THREE.Color(0x6fb2ec) },
+      uHorizonColor: { value: new THREE.Color(0xd7ecfa) },
+      uSunColor:     { value: new THREE.Color(0xfff8e8) },
+      uSunDir:       { value: new THREE.Vector3(0.55, 0.68, 0.48).normalize() },
+      uCloudOpacity: { value: 0.42 },
+      uTime:         { value: 0 }
+    };
+
+    const skyShaderMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uSunColor;
+        uniform vec3 uSunDir;
+        uniform float uCloudOpacity;
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.04; a *= 0.5; }
+          return v;
+        }
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
+          col = mix(col, uTopColor, smoothstep(0.22, 0.85, h));
+          float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+          col += uSunColor * pow(sunAmt, 14.0) * 0.32;
+          col += uSunColor * pow(sunAmt, 180.0) * 1.05;
+          if (dir.y > 0.03 && uCloudOpacity > 0.01) {
+            vec2 uv = dir.xz / (dir.y + 0.18) * 1.45 + vec2(uTime * 0.005, uTime * 0.0025);
+            float c = fbm(uv);
+            float mask = smoothstep(0.47, 0.78, c) * smoothstep(0.03, 0.22, dir.y);
+            vec3 cCol = mix(vec3(0.96, 0.98, 1.0), uSunColor * 1.06, pow(sunAmt, 2.0) * 0.7 + (1.0 - h) * 0.35);
+            col = mix(col, cCol, mask * uCloudOpacity);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1250, 48, 32), skyShaderMat));
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    let currentEnvRT = null;
+    function rebuildEnvMap() {
+      const envScene = new THREE.Scene();
+      envScene.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), skyShaderMat));
+      const gnd = new THREE.Mesh(
+        new THREE.CircleGeometry(58, 32),
+        new THREE.MeshBasicMaterial({ color: 0x3b5c3a })
+      );
+      gnd.rotation.x = -Math.PI / 2;
+      gnd.position.y = -2;
+      envScene.add(gnd);
+      const rt = pmremGenerator.fromScene(envScene, 0.02);
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = rt;
+      scene.environment = rt.texture;
+    }
+
+    // =========================================================================
+    // 4. SEAMLESS 4D-TORUS PBR TEXTURES & MATERIALS
+    // =========================================================================
+    function createWaterNormalMap(maxAniso) {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(size, size);
+      const waveH = (x, y) => {
+        const u = (x / size) * Math.PI * 2, v = (y / size) * Math.PI * 2;
+        return Math.sin(u * 4 + v * 2) * 0.35 + Math.cos(u * 7 - v * 5) * 0.25 + Math.sin(u * 13 + v * 11) * 0.15;
+      };
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const dx = waveH((x + 1) % size, y) - waveH((x - 1 + size) % size, y);
+          const dy = waveH(x, (y + 1) % size) - waveH(x, (y - 1 + size) % size);
+          const nx = -dx * 1.4, ny = -dy * 1.4, nz = 1.0;
+          const len = Math.hypot(nx, ny, nz);
+          const o = (y * size + x) * 4;
+          img.data[o] = ((nx / len) * 0.5 + 0.5) * 255;
+          img.data[o + 1] = ((ny / len) * 0.5 + 0.5) * 255;
+          img.data[o + 2] = ((nz / len) * 0.5 + 0.5) * 255;
+          img.data[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(38, 38);
+      tex.anisotropy = maxAniso;
+      return tex;
+    }
+
+    function createHelipadTex() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e5e9ef';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#d93025';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.arc(128, 128, 96, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#d93025';
+      ctx.font = '900 118px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('H', 128, 134);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function createPitchTex() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#3d8c38' : '#489c42';
+        ctx.fillRect(i * 32, 0, 32, 256);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 476, 220);
+      ctx.beginPath();
+      ctx.moveTo(256, 18); ctx.lineTo(256, 238);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(256, 128, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeRect(18, 68, 64, 120);
+      ctx.strokeRect(430, 68, 64, 120);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function createSpriteGlow() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, 'rgba(240, 253, 255, 1)');
+      g.addColorStop(0.45, 'rgba(135, 232, 255, 0.7)');
+      g.addColorStop(1, 'rgba(80, 200, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const waterNormalTex = createWaterNormalMap(maxAniso);
+    const cwSapphire = createSeamlessCurtainWallPBR([88, 148, 202], 0.56, maxAniso);
+    const cwPlatinum = createSeamlessCurtainWallPBR([136, 166, 192], 0.50, maxAniso);
+    const cwIcon = createSeamlessCurtainWallPBR([80, 152, 214], 0.65, maxAniso);
+    const podMaps = createSeamlessPodiumPBR(maxAniso);
+    [podMaps.map, podMaps.emissiveMap, podMaps.normalMap].forEach((t) => t.repeat.set(1, 2));
+
+    const travertinePBR = createSeamlessTravertinePBR([232, 220, 196], maxAniso);
+    const archConcretePBR = createSeamlessArchConcretePBR(maxAniso);
+    const teakDeckPBR = createSeamlessTeakDeckPBR(maxAniso);
+    const asphaltPBR = createSeamlessAsphaltPBR(maxAniso);
+    const grassParkPBR = createSeamlessGrassPBR([72, 128, 56], maxAniso);
+    const grassRoofPBR = createSeamlessGrassPBR([64, 122, 50], maxAniso);
+    const uvCheckerTex = createUVCheckerTexture(maxAniso);
+    const helipadTex = createHelipadTex();
+    const pitchTex = createPitchTex();
+    const dropletTex = createSpriteGlow();
+
+    const emissiveMats = [];
+    function trackEmissive(mat, base) {
+      mat.userData.baseEmissive = base;
+      emissiveMats.push(mat);
+      return mat;
+    }
+
+    const mats = {
+      parkGrass: new THREE.MeshStandardMaterial({
+        map: grassParkPBR.map, normalMap: grassParkPBR.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.88
+      }),
+      roofGarden: new THREE.MeshStandardMaterial({
+        map: grassRoofPBR.map, normalMap: grassRoofPBR.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.85
+      }),
+      asphalt: new THREE.MeshStandardMaterial({
+        map: asphaltPBR.map, normalMap: asphaltPBR.normalMap,
+        normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.82
+      }),
+      roadLine: new THREE.MeshStandardMaterial({ color: 0xe8cc84, roughness: 0.55 }),
+      teakWood: new THREE.MeshStandardMaterial({
+        map: teakDeckPBR.map, normalMap: teakDeckPBR.normalMap,
+        normalScale: new THREE.Vector2(0.65, 0.65), roughness: 0.66
+      }),
+      travertine: new THREE.MeshStandardMaterial({
+        map: travertinePBR.map, normalMap: travertinePBR.normalMap,
+        normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.56, metalness: 0.05
+      }),
+      whiteArch: new THREE.MeshStandardMaterial({
+        map: archConcretePBR.map, normalMap: archConcretePBR.normalMap,
+        normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.38, metalness: 0.08
+      }),
+      lionGold: new THREE.MeshPhysicalMaterial({
+        color: 0xf2ba49, roughness: 0.22, metalness: 0.82,
+        clearcoat: 0.75, clearcoatRoughness: 0.14, envMapIntensity: 1.9
+      }),
+      riverWater: new THREE.MeshPhysicalMaterial({
+        color: 0x1689b2, roughness: 0.06, metalness: 0.15,
+        clearcoat: 1.0, clearcoatRoughness: 0.05,
+        normalMap: waterNormalTex, normalScale: new THREE.Vector2(0.55, 0.55),
+        envMapIntensity: 1.85, transparent: true, opacity: 0.92
+      }),
+      clarifierWater: trackEmissive(new THREE.MeshPhysicalMaterial({
+        color: 0x29c7e8, emissive: 0x199ab8, emissiveIntensity: 0.45,
+        roughness: 0.08, clearcoat: 1.0, envMapIntensity: 1.5
+      }), 0.45),
+      glassIcon: trackEmissive(new THREE.MeshPhysicalMaterial({
+        map: cwIcon.map, normalMap: cwIcon.normalMap, normalScale: new THREE.Vector2(0.24, 0.24),
+        roughnessMap: cwIcon.roughnessMap, emissiveMap: cwIcon.emissiveMap,
+        emissive: 0xffd596, emissiveIntensity: 0.85, roughness: 0.11, metalness: 0.45,
+        clearcoat: 1.0, envMapIntensity: 1.9
+      }), 0.85),
+      glassSapphire: trackEmissive(new THREE.MeshPhysicalMaterial({
+        map: cwSapphire.map, normalMap: cwSapphire.normalMap, normalScale: new THREE.Vector2(0.22, 0.22),
+        roughnessMap: cwSapphire.roughnessMap, emissiveMap: cwSapphire.emissiveMap,
+        emissive: 0xffcf86, emissiveIntensity: 0.75, roughness: 0.14, metalness: 0.38,
+        clearcoat: 0.9, envMapIntensity: 1.65
+      }), 0.75),
+      glassPlatinum: trackEmissive(new THREE.MeshPhysicalMaterial({
+        map: cwPlatinum.map, normalMap: cwPlatinum.normalMap, normalScale: new THREE.Vector2(0.22, 0.22),
+        roughnessMap: cwPlatinum.roughnessMap, emissiveMap: cwPlatinum.emissiveMap,
+        emissive: 0xffd79b, emissiveIntensity: 0.72, roughness: 0.16, metalness: 0.42,
+        clearcoat: 0.85, envMapIntensity: 1.6
+      }), 0.72),
+      crownCrystal: trackEmissive(new THREE.MeshPhysicalMaterial({
+        map: archConcretePBR.map, color: 0x9fd2f5, emissive: 0x74bfff, emissiveIntensity: 0.35,
+        roughness: 0.07, metalness: 0.25, clearcoat: 1.0, envMapIntensity: 2.0, transparent: true, opacity: 0.85
+      }), 0.35),
+      podiumLuxury: trackEmissive(new THREE.MeshStandardMaterial({
+        map: podMaps.map, normalMap: podMaps.normalMap, normalScale: new THREE.Vector2(0.38, 0.38),
+        emissiveMap: podMaps.emissiveMap, emissive: 0xffbf66, emissiveIntensity: 0.8,
+        roughness: 0.42, metalness: 0.15
+      }), 0.8),
+      warmAtrium: trackEmissive(new THREE.MeshPhysicalMaterial({
+        color: 0xffda99, emissive: 0xffad48, emissiveIntensity: 0.95,
+        roughness: 0.14, clearcoat: 0.8, envMapIntensity: 1.3
+      }), 0.95),
+      hospitalWhite: new THREE.MeshStandardMaterial({
+        map: archConcretePBR.map, normalMap: archConcretePBR.normalMap,
+        color: 0xf7f9fc, roughness: 0.32
+      }),
+      redCross: trackEmissive(new THREE.MeshStandardMaterial({
+        color: 0xd92b2b, emissive: 0xc92222, emissiveIntensity: 0.7, roughness: 0.35
+      }), 0.7),
+      helipad: new THREE.MeshStandardMaterial({ map: helipadTex, roughness: 0.5 }),
+      pitch: new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.82 }),
+      runningTrack: new THREE.MeshStandardMaterial({ color: 0xb84a32, roughness: 0.78 }),
+      sportCourtBlue: new THREE.MeshStandardMaterial({ color: 0x2569a8, roughness: 0.65 }),
+      warehouseWall: new THREE.MeshStandardMaterial({
+        map: archConcretePBR.map, color: 0xe6ebf0, roughness: 0.45, metalness: 0.18
+      }),
+      ecoBlueTrim: new THREE.MeshStandardMaterial({ color: 0x1e6fb8, roughness: 0.35, metalness: 0.3 }),
+      solarPV: new THREE.MeshPhysicalMaterial({ color: 0x152e4f, roughness: 0.16, metalness: 0.65, clearcoat: 0.8 }),
+      villaWall: new THREE.MeshStandardMaterial({
+        map: travertinePBR.map, color: 0xf0e7d8, roughness: 0.7
+      }),
+      terracottaRoof: new THREE.MeshStandardMaterial({ color: 0x964e36, roughness: 0.74 }),
+      luxurySlateRoof: new THREE.MeshStandardMaterial({ color: 0x544238, roughness: 0.68 }),
+      brushedMetal: new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.25, metalness: 0.78 }),
+      boundaryLine: new THREE.MeshBasicMaterial({ color: 0xffffff })
+    };
+
+    // =========================================================================
+    // 5. ARCHITECTURAL SHAPE & SEAMLESS UV HELPERS
+    // =========================================================================
+    function makeRoundedRectShape(w, d, r) {
+      const s = new THREE.Shape();
+      const hw = w / 2, hd = d / 2, cr = Math.min(r, hw * 0.48, hd * 0.48);
+      s.moveTo(-hw + cr, -hd);
+      s.lineTo(hw - cr, -hd); s.quadraticCurveTo(hw, -hd, hw, -hd + cr);
+      s.lineTo(hw, hd - cr);  s.quadraticCurveTo(hw, hd, hw - cr, hd);
+      s.lineTo(-hw + cr, hd); s.quadraticCurveTo(-hw, hd, -hw, hd - cr);
+      s.lineTo(-hw, -hd + cr); s.quadraticCurveTo(-hw, -hd, -hw + cr, -hd);
+      return s;
+    }
+
+    function makeEllipseShape(rx, rz, segs = 12) {
+      const n = Math.min(segs, 14);
+      const s = new THREE.Shape();
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        if (i === 0) s.moveTo(Math.cos(a) * rx, Math.sin(a) * rz);
+        else s.lineTo(Math.cos(a) * rx, Math.sin(a) * rz);
+      }
+      return s;
+    }
+
+    function makeCurvedSectorShape(rIn, rOut, phi1Deg, phi2Deg, segs = 10) {
+      const n = Math.min(segs, 12);
+      const s = new THREE.Shape();
+      const p1 = deg(phi1Deg), p2 = deg(phi2Deg);
+      for (let i = 0; i <= n; i++) {
+        const p = p1 + (p2 - p1) * (i / n);
+        if (i === 0) s.moveTo(rIn * Math.sin(p), -rIn * Math.cos(p));
+        else s.lineTo(rIn * Math.sin(p), -rIn * Math.cos(p));
+      }
+      for (let i = n; i >= 0; i--) {
+        const p = p1 + (p2 - p1) * (i / n);
+        s.lineTo(rOut * Math.sin(p), -rOut * Math.cos(p));
+      }
+      s.closePath();
+      return s;
+    }
+
+    function extrudeCage(shape, height, bevel = 0.24, tileU = 16.0, tileV = 16.0) {
+      const depth = Math.max(0.08, height - bevel * 2);
+      const steps = Math.min(4, Math.max(1, Math.round(height / 9)));
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth, steps,
+        bevelEnabled: bevel > 0,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 1,
+        curveSegments: 5
+      });
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(0, bevel, 0);
+      applyContourExtrudeUVs(geo, shape, tileU, tileV, 8.0);
+      return geo;
+    }
+
+    // =========================================================================
+    // 6. 500 HA RIVER CORRIDORS, LAKES & MOUNTAIN BASIN SIGNED-DISTANCE FIELD
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const CBD_CENTER = { x: 18, z: -16 };
+    const CBD_ISLAND_R = 45.0;
+    const CBD_CANAL_OUTER_R = 55.2;
+
+    const LAKE_H = { x: -6, z: 96, rx: 32.0, rz: 22.5 };
+    const POCKET_LAKES_C = [
+      { x: 36, z: -124, r: 10.5 },
+      { x: 78, z: -108, r: 8.5 }
+    ];
+
+    // Sample Catmull-Rom River Corridors matching the Poster River Topology!
+    function sampleSpline(pts, samples = 90) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+      return curve.getPoints(samples);
+    }
+
+    const RIVER_SPLINES = [
+      // 1. East Main River Trunk (from NE Mountain Gorge down East side to SE exit)
+      {
+        halfW: 6.8,
+        pts: sampleSpline([
+          [132, -260], [118, -190], [114, -135], [104, -70],
+          [98, -16], [100, 32], [89, 96], [94, 168], [98, 255]
+        ], 110)
+      },
+      // 2. East-to-CBD Connector Channel
+      {
+        halfW: 5.2,
+        pts: sampleSpline([[70, -16], [85, -16], [99, -16]], 24)
+      },
+      // 3. South-West Grand River Channel (between Zona F/A Lion Gate and Zona H Resort Lake!)
+      {
+        halfW: 6.8,
+        pts: sampleSpline([
+          [-22, 12], [-50, 38], [-68, 72], [-76, 118], [-80, 172], [-86, 255]
+        ], 90)
+      },
+      // 4. North-West River Branch (between Zona D/E and Zona C)
+      {
+        halfW: 5.6,
+        pts: sampleSpline([
+          [-22, -44], [-46, -82], [-56, -132], [-54, -186], [-44, -255]
+        ], 80)
+      },
+      // 5. Zona C Meandering Northern Creek
+      {
+        halfW: 4.2,
+        pts: sampleSpline([
+          [18, -68], [20, -102], [36, -124], [62, -142], [86, -128], [112, -122]
+        ], 70)
+      },
+      // 6. Zona B South Canal to Zona H Lake Connector
+      {
+        halfW: 4.6,
+        pts: sampleSpline([[6, 36], [0, 56], [-4, 76]], 28)
+      }
+    ];
+
+    function distToPolyline(x, z, pts) {
+      let minDSq = Infinity;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const ax = pts[i].x, az = pts[i].z;
+        const dx = pts[i + 1].x - ax, dz = pts[i + 1].z - az;
+        const lSq = dx * dx + dz * dz;
+        let t = lSq > 1e-6 ? ((x - ax) * dx + (z - az) * dz) / lSq : 0;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        const px = ax + t * dx, pz = az + t * dz;
+        const dSq = (x - px) * (x - px) + (z - pz) * (z - pz);
+        if (dSq < minDSq) minDSq = dSq;
+      }
+      return Math.sqrt(minDSq);
+    }
+
+    /**
+     * Signed Water Distance:
+     *   < 0 => Inside River / Canal / Lake (Water!)
+     *   > 0 => Dry Land distance from nearest shoreline!
+     */
+    function getWaterClearance(x, z) {
+      let minClear = Infinity;
+
+      // 1. Zona B Circular Canal Moat (R between 45.0 and 55.2)
+      const rB = Math.hypot(x - CBD_CENTER.x, z - CBD_CENTER.z);
+      const moatCenter = 0.5 * (CBD_ISLAND_R + CBD_CANAL_OUTER_R); // 50.1
+      const moatHalfW = 0.5 * (CBD_CANAL_OUTER_R - CBD_ISLAND_R); // 5.1
+      minClear = Math.min(minClear, Math.abs(rB - moatCenter) - moatHalfW);
+
+      // 2. Zona H Resort Lake (Organic Lagoon Ellipse)
+      const angH = Math.atan2(z - LAKE_H.z, x - LAKE_H.x);
+      const wobble = 1.0 + 0.07 * Math.sin(angH * 3) + 0.05 * Math.cos(angH * 5);
+      const normH = Math.hypot((x - LAKE_H.x) / (LAKE_H.rx * wobble), (z - LAKE_H.z) / (LAKE_H.rz * wobble));
+      minClear = Math.min(minClear, (normH - 1.0) * 26.0);
+
+      // 3. Zona C Pocket Lakes
+      for (const pl of POCKET_LAKES_C) {
+        minClear = Math.min(minClear, Math.hypot(x - pl.x, z - pl.z) - pl.r);
+      }
+
+      // 4. Branching River Corridors (keep Zona B inner island protected)
+      if (rB > CBD_ISLAND_R + 0.5) {
+        for (const rv of RIVER_SPLINES) {
+          const d = distToPolyline(x, z, rv.pts) - rv.halfW;
+          if (d < minClear) minClear = d;
+        }
+      }
+
+      return minClear;
+    }
+
+    // Smooth Fractal Mountain FBM outside the 500 Ha Valley
+    function noise2(x, z) {
+      const ix = Math.floor(x), iz = Math.floor(z);
+      const fx = x - ix, fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+      const h = (a, b) => {
+        const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+        return n - Math.floor(n);
+      };
+      return THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(h(ix, iz), h(ix + 1, iz), ux),
+        THREE.MathUtils.lerp(h(ix, iz + 1), h(ix + 1, iz + 1), ux),
+        uz
+      );
+    }
+
+    function mountainFBM(x, z) {
+      let v = 0, a = 0.52, f = 0.011;
+      for (let i = 0; i < 4; i++) {
+        v += a * noise2(x * f + 13.7, z * f + 29.3);
+        f *= 2.1;
+        a *= 0.48;
+      }
+      return v;
+    }
+
+    function getBasinElevation(x, z) {
+      const wc = getWaterClearance(x, z);
+      if (wc < 1.8) {
+        // Smoothly carve riverbeds & lake basins below water table (-0.36)
+        const t = THREE.MathUtils.clamp((wc + 2.8) / 4.6, 0, 1);
+        const s = t * t * (3 - 2 * t);
+        return THREE.MathUtils.lerp(-1.65, 0.0, s);
+      }
+      // Surrounding Jasinga Mountains outside the 500 Ha valley perimeter
+      const ellR = Math.hypot(x / 225, (z + 10) / 210);
+      if (ellR <= 1.0) return 0.0;
+      const rise = THREE.MathUtils.smoothstep(ellR, 1.0, 1.65);
+      const southOpen = THREE.MathUtils.smoothstep(z, 90, 250);
+      const h = Math.pow(mountainFBM(x, z), 1.4) * 92.0 * rise * (1.0 - southOpen * 0.82);
+      // Keep river entry/exit gorges carved low!
+      const riverBankMask = THREE.MathUtils.clamp((wc - 1.8) / 14.0, 0, 1);
+      return h * riverBankMask;
+    }
+
+    // Build Unified High-Resolution 500 Ha Valley, River Channels & Mountain Terrain
+    const TERRAIN_W = 860, TERRAIN_D = 820;
+    const terrainGeo = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, 250, 240);
+    terrainGeo.rotateX(-Math.PI / 2);
+    applyPlanarMetricUVs(terrainGeo, 18.0);
+
+    const tPos = terrainGeo.attributes.position;
+    const tCol = new Float32Array(tPos.count * 3);
+    const colBank = new THREE.Color(0xc8be9e);
+    const colValley = new THREE.Color(0x528540);
+    const colForest = new THREE.Color(0x2d5731);
+    const colPeak = new THREE.Color(0x3f6470);
+    const cTmp = new THREE.Color();
+
+    for (let i = 0; i < tPos.count; i++) {
+      const vx = tPos.getX(i);
+      const vz = tPos.getZ(i);
+      const vy = getBasinElevation(vx, vz);
+      tPos.setY(i, vy);
+
+      if (vy < -0.08) {
+        cTmp.setHex(0x164e63);
+      } else if (vy < 0.02 && getWaterClearance(vx, vz) < 3.2) {
+        cTmp.copy(colBank).lerp(colValley, 0.5);
+      } else if (vy < 12) {
+        cTmp.copy(colValley).lerp(colForest, vy / 12);
+      } else {
+        cTmp.copy(colForest).lerp(colPeak, Math.min(1, (vy - 12) / 48));
+      }
+      tCol[i * 3] = cTmp.r;
+      tCol[i * 3 + 1] = cTmp.g;
+      tCol[i * 3 + 2] = cTmp.b;
+    }
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMesh = new THREE.Mesh(
+      terrainGeo,
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        map: grassParkPBR.map,
+        normalMap: grassParkPBR.normalMap,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        roughness: 0.9
+      })
+    );
+    terrainMesh.receiveShadow = true;
+    worldGroup.add(terrainMesh);
+
+    // Continuous Shimmering Normal-Mapped Reflective Water Table across Entire River & Lake Network!
+    const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(780, 760), mats.riverWater);
+    waterPlane.rotation.x = -Math.PI / 2;
+    waterPlane.position.y = -0.36;
+    waterPlane.receiveShadow = true;
+    worldGroup.add(waterPlane);
+
+    // =========================================================================
+    // 7. MASTERPLAN 500 HA WHITE DASHED BOUNDARY ("BATAS KAWASAN") & ARTERIAL ROADS
+    // =========================================================================
+    const boundaryGroup = new THREE.Group();
+    worldGroup.add(boundaryGroup);
+
+    const BOUNDARY_PTS = [
+      [-152, 168], [-102, 182], [-35, 178], [52, 178], [136, 168],
+      [194, 146], [198, 72], [174, -4], [140, -68], [126, -158],
+      [74, -186], [-12, -186], [-108, -184], [-164, -154],
+      [-172, -65], [-178, 32], [-168, 118]
+    ];
+    const boundaryCurve = new THREE.CatmullRomCurve3(
+      BOUNDARY_PTS.map(([x, z]) => new THREE.Vector3(x, 0.65, z)),
+      true
+    );
+    const bSamples = boundaryCurve.getSpacedPoints(190);
+    for (let i = 0; i < bSamples.length - 1; i += 2) {
+      const pA = bSamples[i], pB = bSamples[i + 1];
+      const len = pA.distanceTo(pB);
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, len), mats.boundaryLine);
+      dash.position.copy(pA).lerp(pB, 0.5);
+      dash.position.y = Math.max(0.55, getBasinElevation(dash.position.x, dash.position.z) + 0.55);
+      dash.lookAt(pB.x, dash.position.y, pB.z);
+      boundaryGroup.add(dash);
+    }
+
+    // Helper to build Seamless Arterial Boulevards that AUTOMATICALLY Arch into Bridges over Rivers!
+    const roadGuardSegments = [];
+    function buildSmartBoulevard(waypoints, width = 5.2, hasGreenMedian = false) {
+      const curve = new THREE.CatmullRomCurve3(waypoints.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+      const totalLen = curve.getLength();
+      const steps = Math.max(24, Math.round(totalLen / 3.2));
+      const pts = curve.getSpacedPoints(steps);
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i], p1 = pts[i + 1];
+        const mx = 0.5 * (p0.x + p1.x), mz = 0.5 * (p0.z + p1.z);
+        roadGuardSegments.push([p0.x, p0.z, p1.x, p1.z, width * 0.85]);
+
+        const segLen = p0.distanceTo(p1) + 0.35;
+        const wc = getWaterClearance(mx, mz);
+        const overWater = wc < 2.2;
+        const archY = overWater ? THREE.MathUtils.clamp((2.2 - wc) * 0.38, 0, 1.55) : 0;
+
+        const seg = new THREE.Mesh(
+          applyTriplanarBoxUVs(new THREE.BoxGeometry(width, overWater ? 0.38 : 0.08, segLen), 6.0),
+          mats.asphalt
+        );
+        seg.position.set(mx, (overWater ? 0.25 : 0.05) + archY, mz);
+        seg.lookAt(p1.x, seg.position.y, p1.z);
+        seg.receiveShadow = true;
+        if (overWater) {
+          seg.castShadow = true;
+          const parapetL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.65, segLen), mats.whiteArch);
+          parapetL.position.set(-width * 0.5, 0.3, 0);
+          seg.add(parapetL);
+          const parapetR = parapetL.clone();
+          parapetR.position.x = width * 0.5;
+          seg.add(parapetR);
+        } else if (hasGreenMedian && i % 2 === 0) {
+          const med = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, segLen * 0.9), mats.parkGrass);
+          med.position.y = 0.08;
+          seg.add(med);
+        }
+        worldGroup.add(seg);
+      }
+    }
+
+    function isNearRoad(x, z, extra = 3.5) {
+      for (let i = 0; i < roadGuardSegments.length; i++) {
+        const [ax, az, bx, bz, hw] = roadGuardSegments[i];
+        const dx = bx - ax, dz = bz - az;
+        const lSq = dx * dx + dz * dz;
+        let t = lSq > 1e-5 ? ((x - ax) * dx + (z - az) * dz) / lSq : 0;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        const d = Math.hypot(x - (ax + t * dx), z - (az + t * dz));
+        if (d < hw + extra) return true;
+      }
+      return false;
+    }
+
+    // Build Major 500 Ha Integrated Road & Bridge Network
+    // 1. Lion Gate Grand Entrance Boulevard (South -> Lion Gate A -> SW Bridge -> Zona B CBD!)
+    buildSmartBoulevard([[-124, 212], [-124, 142], [-120, 104], [-86, 76], [-48, 44], [-18, 16]], 7.8, true);
+    // 2. Lion Gate West Ring Boulevard (Zona A -> Zona F -> Zona D -> Zona E -> Zona C)
+    buildSmartBoulevard([[-120, 104], [-134, 62], [-132, -8], [-118, -78], [-92, -118], [-38, -142], [28, -154], [92, -142]], 5.2, false);
+    // 3. Zona D <-> Zona B West Connector
+    buildSmartBoulevard([[-130, -32], [-80, -28], [-34, -20]], 5.0, false);
+    // 4. Zona B South Boulevard Utama -> Zona H Lake Ring -> South Exit
+    buildSmartBoulevard([[18, 36], [16, 62], [36, 92], [34, 132], [-8, 142], [-48, 122], [-52, 78], [16, 62]], 5.4, true);
+    // 5. Zona B East Connector -> Zona G Hospital -> Zona I Sport Center & Zona J Utilities
+    buildSmartBoulevard([[70, -10], [104, 2], [132, 34], [138, 66], [148, 138]], 5.4, true);
+    // 6. Zona H <-> Zona I South-East River Bridge
+    buildSmartBoulevard([[36, 94], [88, 94], [126, 72]], 5.0, false);
+    // 7. Zona B North Connector -> Zona C Premium Villas
+    buildSmartBoulevard([[18, -68], [32, -96], [58, -116], [88, -94]], 4.8, false);
+
+    // =========================================================================
+    // 8. ZONA A — LION GATE & LANDMARK (20 HA): TRIUMPHAL ARCH + 2 GIANT GOLDEN LIONS!
+    // =========================================================================
+    function buildSculptedGoldenLion(scale = 1.0) {
+      const lion = new THREE.Group();
+      // Seated Haunches & Muscular Back Torso (Subdivision Surface!)
+      const torso = createSubdivMesh(new THREE.CapsuleGeometry(1.15, 2.0, 3, 8), mats.lionGold, 2);
+      torso.position.set(0, 1.85, -0.35);
+      torso.rotation.x = -0.45;
+      torso.castShadow = true;
+      lion.add(torso);
+
+      // Broad Proud Royal Chest
+      const chest = createSubdivMesh(new THREE.SphereGeometry(1.38, 10, 8), mats.lionGold, 2);
+      chest.scale.set(1.0, 1.18, 1.05);
+      chest.position.set(0, 2.85, 0.45);
+      chest.castShadow = true;
+      lion.add(chest);
+
+      // Haunch thighs & Seated Forelegs + Paws
+      for (const sx of [-1, 1]) {
+        const thigh = createSubdivMesh(new THREE.SphereGeometry(0.88, 8, 8), mats.lionGold, 2);
+        thigh.scale.set(0.75, 1.0, 1.25);
+        thigh.position.set(sx * 0.85, 0.95, -0.85);
+        lion.add(thigh);
+
+        const leg = createSubdivMesh(new THREE.CylinderGeometry(0.34, 0.30, 2.45, 8), mats.lionGold, 2);
+        leg.position.set(sx * 0.65, 1.25, 0.92);
+        leg.rotation.x = 0.08;
+        leg.castShadow = true;
+        lion.add(leg);
+
+        const paw = createSubdivMesh(makeEllipseShape ? extrudeCage(makeEllipseShape(0.45, 0.62, 10), 0.36, 0.1) : new THREE.SphereGeometry(0.45), mats.lionGold, 2);
+        paw.position.set(sx * 0.65, 0.05, 1.15);
+        lion.add(paw);
+      }
+
+      // Sculpted Organic Wavy Royal Lion Mane (Subdivided 2x!)
+      const maneCage = new THREE.IcosahedronGeometry(1.68, 1);
+      const mp = maneCage.attributes.position;
+      for (let i = 0; i < mp.count; i++) {
+        const vx = mp.getX(i), vy = mp.getY(i), vz = mp.getZ(i);
+        const ridge = 1.0 + 0.14 * Math.sin(Math.atan2(vy, vx) * 9.0) + 0.08 * Math.cos(vz * 4.0);
+        mp.setXYZ(i, vx * ridge * 0.96, vy * ridge * 1.08, vz * 0.88);
+      }
+      maneCage.computeVertexNormals();
+      const mane = createSubdivMesh(maneCage, mats.lionGold, 2);
+      mane.position.set(0, 4.15, 0.48);
+      mane.castShadow = true;
+      lion.add(mane);
+
+      // Noble Lion Face, Snout/Muzzle & Crown Chin
+      const head = createSubdivMesh(new THREE.SphereGeometry(1.02, 10, 8), mats.lionGold, 2);
+      head.position.set(0, 4.25, 1.12);
+      lion.add(head);
+
+      const muzzle = createSubdivMesh(extrudeCage(makeRoundedRectShape(0.92, 0.95, 0.35), 0.72, 0.18), mats.lionGold, 2);
+      muzzle.position.set(0, 3.82, 1.68);
+      lion.add(muzzle);
+
+      // Sweeping Tail
+      const tailCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.55, -1.55),
+        new THREE.Vector3(0.55, 0.85, -2.15),
+        new THREE.Vector3(0.85, 1.65, -1.85)
+      ]);
+      const tail = createSubdivMesh(new THREE.TubeGeometry(tailCurve, 10, 0.16, 6, false), mats.lionGold, 2);
+      lion.add(tail);
+
+      lion.scale.setScalar(scale);
+      return lion;
+    }
+
+    function buildZonaALionGate() {
+      const g = new THREE.Group();
+      g.position.set(-124, 0.05, 128);
+
+      // Grand Semicircular Welcome Plaza & Arrival Fountain
+      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(24, 24.5, 0.24, 64), mats.travertine);
+      plaza.position.set(0, 0.12, -12);
+      plaza.receiveShadow = true;
+      g.add(plaza);
+
+      const gateFountain = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.8, 0.55, 36), mats.clarifierWater);
+      gateFountain.position.set(0, 0.3, -24);
+      g.add(gateFountain);
+
+      // Monumental Classical-Modern Triple-Arch Triumphal Gate
+      // 4 Grand Stone Pylons creating 3 Arched Portals over the 6-lane Boulevard
+      const pylonX = [-12.5, -4.6, 4.6, 12.5];
+      pylonX.forEach((px, idx) => {
+        const isOuter = idx === 0 || idx === 3;
+        const w = isOuter ? 6.4 : 2.8;
+        const pylon = createSubdivMesh(extrudeCage(makeRoundedRectShape(w, 5.6, 0.65), 8.2, 0.24), mats.travertine, 2);
+        pylon.position.set(px, 0, 0);
+        pylon.castShadow = true;
+        pylon.receiveShadow = true;
+        g.add(pylon);
+      });
+
+      // Continuous Classical Entablature Cornice Beam Spanning Across All Pylons
+      const cornice = createSubdivMesh(extrudeCage(makeRoundedRectShape(32.8, 6.4, 0.8), 2.1, 0.24), mats.travertine, 2);
+      cornice.position.set(0, 8.0, 0);
+      cornice.castShadow = true;
+      g.add(cornice);
+
+      // Glowing Warm Arch Portals
+      [-8.55, 0, 8.55].forEach((ax, i) => {
+        const archW = i === 1 ? 6.4 : 5.1;
+        const archTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(archW / 2, archW / 2, 5.2, 20, 1, false, 0, Math.PI),
+          mats.warmAtrium
+        );
+        archTop.rotation.z = Math.PI / 2;
+        archTop.rotation.y = Math.PI / 2;
+        archTop.position.set(ax, 6.2, 0);
+        g.add(archTop);
+      });
+
+      // TWO GIANT GOLDEN SITTING LION STATUES Crowning Left & Right Pedestals!
+      for (const side of [-1, 1]) {
+        const ped = createSubdivMesh(extrudeCage(makeRoundedRectShape(6.8, 6.4, 0.7), 1.2, 0.18), mats.travertine, 1);
+        ped.position.set(side * 11.2, 10.0, 0);
+        g.add(ped);
+
+        const goldenLion = buildSculptedGoldenLion(1.48);
+        goldenLion.position.set(side * 11.2, 11.15, 0.2);
+        // Slightly turn heads inward toward arriving boulevard visitors
+        goldenLion.rotation.y = -side * 0.12;
+        g.add(goldenLion);
+      }
+
+      // Flanking Curved Visitor Center & Security Pavilions
+      for (const side of [-1, 1]) {
+        const vc = createSubdivMesh(extrudeCage(makeRoundedRectShape(10.5, 6.5, 1.8), 4.2, 0.22), mats.podiumLuxury, 2);
+        vc.position.set(side * 19.5, 0, -14);
+        vc.rotation.y = side * 0.35;
+        vc.castShadow = true;
+        g.add(vc);
+      }
+
+      worldGroup.add(g);
+    }
+    buildZonaALionGate();
+
+    // =========================================================================
+    // 9. ZONA B — CBD & PUSAT BISNIS (55 HA): CIRCULAR SKYLINE ISLAND AT (18, -16)
+    // =========================================================================
+    function buildZonaBCBD() {
+      const cbd = new THREE.Group();
+      cbd.position.set(CBD_CENTER.x, 0.05, CBD_CENTER.z);
+
+      // Circular Island Stone Base & Concentric Ring Roads + Waterfront Boardwalk
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(CBD_ISLAND_R, CBD_ISLAND_R + 0.4, 1.6, 96), mats.travertine);
+      base.position.y = -0.78;
+      base.receiveShadow = true;
+      cbd.add(base);
+
+      const addRing = (rIn, rOut, y, mat) => {
+        const rg = applyPolarRingUVs(new THREE.RingGeometry(rIn, rOut, 96, 2), 96, 2, rIn, rOut, 8.0, 4.0);
+        const m = new THREE.Mesh(rg, mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.y = y;
+        m.receiveShadow = true;
+        cbd.add(m);
+      };
+      addRing(11.0, 14.0, 0.05, mats.asphalt);
+      addRing(27.5, 30.5, 0.05, mats.asphalt);
+      addRing(40.5, 43.2, 0.05, mats.asphalt);
+      addRing(43.2, 45.0, 0.08, mats.teakWood);
+
+      // 8 Radial Boulevards + 8 Arched Bridges crossing Zona B's Circular Canal
+      for (let i = 0; i < 8; i++) {
+        const phi = i * 45;
+        const rg = new THREE.Group();
+        rg.rotation.y = deg(phi);
+        const rd = new THREE.Mesh(applyTriplanarBoxUVs(new THREE.BoxGeometry(3.2, 0.06, 31), 5.0), mats.asphalt);
+        rd.position.set(0, 0.055, 27.5);
+        rg.add(rd);
+
+        const brGeo = new THREE.BoxGeometry(4.4, 0.4, 12.2, 2, 1, 8);
+        const bp = brGeo.attributes.position;
+        for (let k = 0; k < bp.count; k++) {
+          const u = bp.getZ(k) / 6.1;
+          bp.setY(k, bp.getY(k) + (1 - u * u) * 0.95);
+        }
+        brGeo.computeVertexNormals();
+        const bridge = createSubdivMesh(applyTriplanarBoxUVs(brGeo, 5.0), mats.whiteArch, 2);
+        bridge.position.set(0, 0.3, 50.1);
+        bridge.castShadow = true;
+        rg.add(bridge);
+        cbd.add(rg);
+      }
+
+      // Central Plaza & Fountain + Landmark Aerodynamic Icon Tower
+      const cPlaza = new THREE.Mesh(new THREE.CylinderGeometry(10.8, 11.0, 0.16, 48), mats.travertine);
+      cPlaza.position.y = 0.08;
+      cbd.add(cPlaza);
+
+      const cFount = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.5, 0.45, 36), mats.clarifierWater);
+      cFount.position.set(0, 0.25, 4.2);
+      cbd.add(cFount);
+
+      // Icon Tower (Height ~64 units, Tapered Subdivided Glass + Swept Diagonal Crown!)
+      const iconPod = createSubdivMesh(extrudeCage(makeEllipseShape(7.2, 5.4, 12), 3.6, 0.24), mats.podiumLuxury, 2);
+      iconPod.position.set(0, 0.1, -4.5);
+      iconPod.castShadow = true;
+      cbd.add(iconPod);
+
+      [
+        [3.6, 20.0, 7.6, 6.0],
+        [23.4, 18.0, 6.6, 5.2],
+        [41.2, 14.0, 5.6, 4.5]
+      ].forEach(([y, h, w, d], idx) => {
+        const sh = createSubdivMesh(extrudeCage(makeRoundedRectShape(w, d, 1.4), h, 0.26, 16, 16), mats.glassIcon, 2);
+        sh.position.set(-idx * 0.2, y, -4.5);
+        sh.castShadow = true;
+        cbd.add(sh);
+      });
+
+      const crownG = extrudeCage(makeRoundedRectShape(5.6, 4.5, 1.3), 8.6, 0.22);
+      const cp = crownG.attributes.position;
+      for (let i = 0; i < cp.count; i++) {
+        if (cp.getY(i) > 0.8) {
+          const xf = THREE.MathUtils.clamp((cp.getX(i) + 2.8) / 5.6, 0, 1);
+          cp.setY(i, cp.getY(i) * (1.0 - xf * 0.72));
+        }
+      }
+      crownG.computeVertexNormals();
+      const iconCrown = createSubdivMesh(crownG, mats.crownCrystal, 2);
+      iconCrown.position.set(-0.4, 55.0, -4.5);
+      cbd.add(iconCrown);
+
+      // 14 Sculpted Office Skyscrapers + Curved Podiums around Zona B
+      const towers = [
+        [20, 158, 6.4, 5.4, 45, 0], [20, -158, 6.2, 5.2, 43, 1],
+        [23, 115, 6.0, 5.0, 39, 1], [23, -115, 6.0, 5.0, 37, 0],
+        [21, 68,  5.8, 4.8, 32, 0], [21, -68,  5.8, 4.8, 31, 1],
+        [35, 162, 6.0, 5.0, 35, 1], [35, -162, 5.8, 4.8, 33, 0],
+        [35, 122, 5.6, 4.8, 29, 0], [35, -122, 5.6, 4.8, 28, 1],
+        [35, 140, 5.4, 4.6, 26, 1], [35, -140, 5.4, 4.6, 25, 0]
+      ];
+      towers.forEach(([r, phi, w, d, h, tIdx]) => {
+        const p = deg(phi);
+        const tg = new THREE.Group();
+        tg.position.set(r * Math.sin(p), 0.1, r * Math.cos(p));
+        tg.rotation.y = p;
+
+        const pod = createSubdivMesh(extrudeCage(makeRoundedRectShape(w + 2.2, d + 2.0, 1.4), 3.0, 0.2), mats.podiumLuxury, 1);
+        pod.castShadow = true;
+        tg.add(pod);
+        const gr = new THREE.Mesh(extrudeCage(makeRoundedRectShape(w + 1.6, d + 1.4, 1.2), 0.16, 0.04), mats.roofGarden);
+        gr.position.y = 2.98;
+        tg.add(gr);
+
+        const shape = tIdx === 0 ? makeEllipseShape(w * 0.54, d * 0.52, 12) : makeRoundedRectShape(w, d, 1.3);
+        const body = createSubdivMesh(extrudeCage(shape, h - 3.0, 0.25, 16, 16), tIdx === 0 ? mats.glassSapphire : mats.glassPlatinum, 2);
+        body.position.y = 3.0;
+        body.castShadow = true;
+        tg.add(body);
+        cbd.add(tg);
+      });
+
+      // Curved Perimeter Malls, Hotel, MICE Wave Roof & Green-Roof Blocks on Zona B Outer Ring
+      [
+        [32, 39.5, 55, 79, 6.8],
+        [32, 39.5, 12, 35, 9.2],
+        [32, 39.5, -79, -55, 8.4],
+        [16, 25.5, 14, 34, 4.2],
+        [16, 25.5, -34, -14, 4.2]
+      ].forEach(([r1, r2, a1, a2, h]) => {
+        const blk = createSubdivMesh(extrudeCage(makeCurvedSectorShape(r1, r2, a1, a2, 10), h, 0.26), mats.podiumLuxury, 2);
+        blk.position.y = 0.1;
+        blk.castShadow = true;
+        cbd.add(blk);
+
+        const rg = new THREE.Mesh(extrudeCage(makeCurvedSectorShape(r1 + 0.6, r2 - 0.6, a1 + 1.2, a2 - 1.2, 10), 0.16, 0.04), mats.roofGarden);
+        rg.position.y = h + 0.06;
+        cbd.add(rg);
+      });
+
+      // Wave-Shell Convention Hall in SW Sector of Zona B
+      const waveG = new THREE.BoxGeometry(15, 0.55, 10.5, 10, 2, 8);
+      const wp = waveG.attributes.position;
+      for (let i = 0; i < wp.count; i++) {
+        wp.setY(i, wp.getY(i) + Math.cos(wp.getX(i) * 0.22) * 0.9 + Math.sin(wp.getZ(i) * 0.28) * 0.7);
+      }
+      waveG.computeVertexNormals();
+      const miceRoof = createSubdivMesh(applyTriplanarBoxUVs(waveG, 5.0), mats.whiteArch, 2);
+      miceRoof.position.set(-14, 6.2, 32);
+      miceRoof.rotation.y = deg(-24);
+      miceRoof.castShadow = true;
+      cbd.add(miceRoof);
+
+      worldGroup.add(cbd);
+    }
+    buildZonaBCBD();
+
+    // =========================================================================
+    // 10. ZONA C (120 HA PREMIUM VILLAS & MOSQUE) & ZONA D (80 HA HOUSING)
+    // =========================================================================
+    function buildZonaCLandmarks() {
+      // Masjid Lingkungan with Golden Subsurf Dome & Twin Minarets at (58, -116)
+      const mg = new THREE.Group();
+      mg.position.set(58, 0.05, -116);
+
+      const mBase = createSubdivMesh(extrudeCage(makeRoundedRectShape(11.5, 11.5, 2.0), 4.6, 0.22), mats.whiteArch, 2);
+      mBase.castShadow = true;
+      mg.add(mBase);
+
+      const mDome = createSubdivMesh(new THREE.SphereGeometry(4.2, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), mats.lionGold, 2);
+      mDome.position.y = 4.5;
+      mDome.castShadow = true;
+      mg.add(mDome);
+
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          if (sz > 0 && sx < 0) continue;
+          if (sz < 0 && sx > 0) continue;
+          const min = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.55, 11.5, 12), mats.whiteArch);
+          min.position.set(sx * 6.2, 5.75, sz * 6.2);
+          min.castShadow = true;
+          mg.add(min);
+        }
+      }
+      worldGroup.add(mg);
+
+      // Lakeside Luxury Clubhouse by Zona C Pocket Lake (36, -110)
+      const club = createSubdivMesh(extrudeCage(makeEllipseShape(8.0, 4.8, 12), 3.8, 0.24), mats.podiumLuxury, 2);
+      club.position.set(36, 0.05, -110);
+      club.castShadow = true;
+      worldGroup.add(club);
+    }
+    buildZonaCLandmarks();
+
+    function buildZonaDLandmarks() {
+      // 6 Low-Rise Employee & Family Apartment Blocks + Pasar Modern + School in Zona D (-82, -42)
+      const aptCoords = [
+        [-58, -56, 0.2], [-46, -52, 0.2], [-54, -38, 0.2],
+        [-96, -16, -0.1], [-110, -18, -0.1], [-74, -14, 0.05]
+      ];
+      aptCoords.forEach(([ax, az, rot]) => {
+        if (getWaterClearance(ax, az) < 6) return;
+        const apt = createSubdivMesh(extrudeCage(makeRoundedRectShape(10.5, 4.6, 0.9), 8.2, 0.2), mats.podiumLuxury, 1);
+        apt.position.set(ax, 0.05, az);
+        apt.rotation.y = rot;
+        apt.castShadow = true;
+        worldGroup.add(apt);
+
+        const roof = createSubdivMesh(extrudeCage(makeRoundedRectShape(11.0, 5.0, 0.9), 0.7, 0.18), mats.terracottaRoof, 1);
+        roof.position.set(ax, 8.2, az);
+        roof.rotation.y = rot;
+        worldGroup.add(roof);
+      });
+    }
+    buildZonaDLandmarks();
+
+    // =========================================================================
+    // 11. ZONA E — AGRO INDUSTRIAL & FOOD ESTATE (75 HA, TOP-LEFT NW)
+    // =========================================================================
+    function buildZonaEFoodEstate() {
+      const eg = new THREE.Group();
+      eg.position.set(-112, 0.05, -138);
+      eg.rotation.y = 0.24;
+
+      // 8 Large Clean-Tech Food Estate Warehouses & Cold Storage Halls with Curved Subsurf Barrel Roofs
+      for (let row = -1; row <= 1; row++) {
+        for (let col = -1; col <= 1; col++) {
+          if (row === 1 && col === 1) continue;
+          const wx = col * 24;
+          const wz = row * 19;
+          const hall = createSubdivMesh(extrudeCage(makeRoundedRectShape(18.0, 12.2, 1.4), 5.6, 0.22), mats.warehouseWall, 1);
+          hall.position.set(wx, 0, wz);
+          hall.castShadow = true;
+          hall.receiveShadow = true;
+          eg.add(hall);
+
+          // Eco-Blue Stripe Accent & Solar Rooftop Array
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(18.3, 0.55, 12.5), mats.ecoBlueTrim);
+          trim.position.set(wx, 4.8, wz);
+          eg.add(trim);
+
+          const pv = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.15, 8.5), mats.solarPV);
+          pv.position.set(wx, 5.68, wz);
+          eg.add(pv);
+        }
+      }
+
+      // 6 Cylindrical Rice & Corn Grain Processing Silos
+      for (let s = 0; s < 6; s++) {
+        const silo = createSubdivMesh(new THREE.CylinderGeometry(2.4, 2.4, 9.2, 12, 2), mats.brushedMetal, 2);
+        silo.position.set(22 + (s % 3) * 5.8, 4.6, 15 + Math.floor(s / 3) * 5.8);
+        silo.castShadow = true;
+        eg.add(silo);
+      }
+
+      worldGroup.add(eg);
+    }
+    buildZonaEFoodEstate();
+
+    // =========================================================================
+    // 12. ZONA F — EDUCATION & TRAINING CENTER (35 HA, WEST)
+    // =========================================================================
+    function buildZonaFEducation() {
+      const fg = new THREE.Group();
+      fg.position.set(-138, 0.05, 24);
+
+      // Curved Main Vocational Campus Quad Buildings
+      const mainCampus = createSubdivMesh(extrudeCage(makeCurvedSectorShape(12, 21, -75, 75, 12), 7.4, 0.26), mats.podiumLuxury, 2);
+      mainCampus.position.set(6, 0, -4);
+      mainCampus.rotation.y = Math.PI / 2;
+      mainCampus.castShadow = true;
+      fg.add(mainCampus);
+
+      // 3 Glass Agro-Tech Research Biodome Greenhouses
+      [[-4, -18, 5.2], [6, -20, 4.2], [-13, -15, 4.0]].forEach(([gx, gz, gr]) => {
+        const dome = createSubdivMesh(new THREE.SphereGeometry(gr, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.crownCrystal, 2);
+        dome.position.set(gx, 0, gz);
+        fg.add(dome);
+      });
+
+      // 3 Circular Aquaculture / Smart-Farming Research Ponds (visible right beside F in poster!)
+      [[18, 8], [26, 2], [23, 15]].forEach(([px, pz]) => {
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.0, 0.45, 24), mats.whiteArch);
+        rim.position.set(px, 0.22, pz);
+        fg.add(rim);
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.5, 24), mats.clarifierWater);
+        w.position.set(px, 0.25, pz);
+        fg.add(w);
+      });
+
+      // Campus Green Football Pitch on West Edge
+      const field = new THREE.Mesh(new THREE.BoxGeometry(17, 0.14, 25), mats.pitch);
+      field.position.set(-18, 0.08, 6);
+      field.rotation.y = 0.18;
+      fg.add(field);
+
+      worldGroup.add(fg);
+    }
+    buildZonaFEducation();
+
+    // =========================================================================
+    // 13. ZONA G — MEDICAL & HEALTH HUB (25 HA, EAST WITH HELIPAD "H"!)
+    // =========================================================================
+    function buildZonaGMedicalHub() {
+      const gg = new THREE.Group();
+      gg.position.set(132, 0.05, 8);
+      gg.rotation.y = -0.22;
+
+      // Multi-Wing Curved Flagship Modern Hospital
+      const centerCore = createSubdivMesh(extrudeCage(makeRoundedRectShape(16.5, 11.5, 2.8), 13.5, 0.28), mats.hospitalWhite, 2);
+      centerCore.castShadow = true;
+      centerCore.receiveShadow = true;
+      gg.add(centerCore);
+
+      for (const side of [-1, 1]) {
+        const wing = createSubdivMesh(extrudeCage(makeRoundedRectShape(11.5, 8.2, 2.2), 9.6, 0.24), mats.glassPlatinum, 2);
+        wing.position.set(side * 12.5, 0, side * 3.5);
+        wing.rotation.y = side * 0.28;
+        wing.castShadow = true;
+        gg.add(wing);
+
+        const wGarden = new THREE.Mesh(extrudeCage(makeRoundedRectShape(10.5, 7.2, 2.0), 0.18, 0.04), mats.roofGarden);
+        wGarden.position.set(side * 12.5, 9.55, side * 3.5);
+        wGarden.rotation.y = side * 0.28;
+        gg.add(wGarden);
+      }
+
+      // Iconic Rooftop Emergency Helipad ("H" Red Circle!)
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.0, 0.35, 32), mats.helipad);
+      pad.position.set(0, 13.6, 0);
+      gg.add(pad);
+
+      // Glowing Red Medical Cross Emblem on Front Facade
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.4, 0.35), mats.redCross);
+      crossV.position.set(0, 9.5, 5.85);
+      gg.add(crossV);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 0.35), mats.redCross);
+      crossH.position.set(0, 9.5, 5.85);
+      gg.add(crossH);
+
+      // Specialist Clinic & Medical Plaza Annex
+      const clinic = createSubdivMesh(extrudeCage(makeRoundedRectShape(14, 7.5, 1.8), 6.2, 0.22), mats.podiumLuxury, 2);
+      clinic.position.set(-4, 0, 16);
+      clinic.castShadow = true;
+      gg.add(clinic);
+
+      worldGroup.add(gg);
+    }
+    buildZonaGMedicalHub();
+
+    // =========================================================================
+    // 14. ZONA H — RIVERWALK, DANAU & RESORT (45 HA, SOUTH LAKE + 3 FOUNTAINS!)
+    // =========================================================================
+    const allFountainDrops = [];
+    function registerFountainCluster(cx, cz, jetHeight, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const isCore = i < count * 0.45;
+        allFountainDrops.push({
+          cx, cz,
+          angle: a,
+          rStart: isCore ? Math.random() * 0.4 : 2.0,
+          vy: isCore ? jetHeight + Math.random() * 2.5 : jetHeight * 0.62,
+          vr: isCore ? 0.45 + Math.random() * 0.4 : 1.1,
+          phase: Math.random() * 2.4,
+          life: 1.55
+        });
+      }
+    }
+
+    // Register Central CBD Fountain + 3 Zona H Lake Fountains + Zona A Gate Fountain!
+    registerFountainCluster(CBD_CENTER.x, CBD_CENTER.z + 4.2, 11.0, 150);
+    registerFountainCluster(LAKE_H.x - 11, LAKE_H.z - 2, 13.5, 140);
+    registerFountainCluster(LAKE_H.x + 11, LAKE_H.z - 3, 12.8, 140);
+    registerFountainCluster(LAKE_H.x + 1,  LAKE_H.z + 8, 14.2, 150);
+    registerFountainCluster(-124, 104, 9.5, 90);
+
+    const TOTAL_DROPS = allFountainDrops.length;
+    const dropPositions = new Float32Array(TOTAL_DROPS * 3);
+    const dropGeo = new THREE.BufferGeometry();
+    dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPositions, 3));
+    const dropMesh = new THREE.Points(
+      dropGeo,
+      new THREE.PointsMaterial({
+        size: 1.05,
+        map: dropletTex,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    worldGroup.add(dropMesh);
+
+    function buildZonaHLakeResort() {
+      // Lakeside Timber Riverwalk & Waterside Resort Pavilions / Cafés around Lake H (-6, 96)
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const rx = (LAKE_H.rx + 5.8) * Math.cos(a) + LAKE_H.x;
+        const rz = (LAKE_H.rz + 5.8) * Math.sin(a) + LAKE_H.z;
+        if (getWaterClearance(rx, rz) < 2.2 || isNearRoad(rx, rz, 2.5)) continue;
+
+        const cottage = createSubdivMesh(extrudeCage(makeRoundedRectShape(4.6, 3.6, 0.8), 2.8, 0.16), mats.warmAtrium, 1);
+        cottage.position.set(rx, 0.05, rz);
+        cottage.rotation.y = -a + Math.PI / 2;
+        cottage.castShadow = true;
+        worldGroup.add(cottage);
+
+        const roof = createSubdivMesh(new THREE.ConeGeometry(3.4, 1.6, 6), mats.luxurySlateRoof, 2);
+        roof.position.set(rx, 3.4, rz);
+        worldGroup.add(roof);
+      }
+
+      // Lakeside Community Athletics Oval in SE corner of Zona H (+34, +148) (visible in poster!)
+      const hTrack = new THREE.Mesh(extrudeCage(makeRoundedRectShape(16, 26, 7.5), 0.12, 0.02), mats.runningTrack);
+      hTrack.position.set(34, 0.05, 148);
+      hTrack.rotation.y = 0.55;
+      worldGroup.add(hTrack);
+      const hField = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.16, 17), mats.pitch);
+      hField.position.set(34, 0.07, 148);
+      hField.rotation.y = 0.55;
+      worldGroup.add(hField);
+    }
+    buildZonaHLakeResort();
+
+    // =========================================================================
+    // 15. ZONA I — SPORT CENTER & GREEN PARK (45 HA) & ZONA J — UTILITIES (20 HA)
+    // =========================================================================
+    function buildZonaISportCenter() {
+      const ig = new THREE.Group();
+      ig.position.set(122, 0.05, 98);
+      ig.rotation.y = 0.14;
+
+      // Mini Stadium Oval Terracotta Running Track + Striped Football Pitch
+      const track = new THREE.Mesh(extrudeCage(makeRoundedRectShape(24, 36, 11.5), 0.14, 0.03), mats.runningTrack);
+      track.receiveShadow = true;
+      ig.add(track);
+
+      const pitch = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.18, 24.5), mats.pitch);
+      pitch.position.y = 0.04;
+      pitch.receiveShadow = true;
+      ig.add(pitch);
+
+      // Curved Subdivided West Spectator Grandstand & Cantilevered Canopy
+      const stand = createSubdivMesh(extrudeCage(makeRoundedRectShape(5.5, 25, 1.8), 5.2, 0.22), mats.whiteArch, 2);
+      stand.position.set(-14.2, 0, 0);
+      stand.castShadow = true;
+      ig.add(stand);
+
+      const canopy = createSubdivMesh(extrudeCage(makeRoundedRectShape(7.2, 26.5, 2.2), 0.55, 0.18), mats.whiteArch, 2);
+      canopy.position.set(-12.8, 5.4, 0);
+      canopy.rotation.z = 0.12;
+      canopy.castShadow = true;
+      ig.add(canopy);
+
+      // 4 Blue/Green Tennis & Basketball Courts + Open Circular Amphitheater
+      for (let c = 0; c < 4; c++) {
+        const court = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.12, 10.5), mats.sportCourtBlue);
+        court.position.set(-6 + (c % 2) * 8.2, 0.06, -26 - Math.floor(c / 2) * 12.5);
+        ig.add(court);
+      }
+
+      const amphi = createSubdivMesh(
+        new THREE.CylinderGeometry(8.5, 5.0, 1.8, 16, 1, true, 0, Math.PI * 1.3),
+        mats.travertine,
+        2
+      );
+      amphi.position.set(12, 0.9, 26);
+      ig.add(amphi);
+
+      worldGroup.add(ig);
+    }
+    buildZonaISportCenter();
+
+    function buildZonaJUtilities() {
+      const jg = new THREE.Group();
+      jg.position.set(174, 0.05, 98);
+
+      // 4 Circular Blue WTP & IPAL Water Clarifier Basins (top of Zona J!)
+      for (let i = 0; i < 4; i++) {
+        const tx = -8 + (i % 2) * 11.5;
+        const tz = -26 + Math.floor(i / 2) * 11.5;
+        const tankWall = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.8, 1.5, 28), mats.whiteArch);
+        tankWall.position.set(tx, 0.75, tz);
+        tankWall.castShadow = true;
+        jg.add(tankWall);
+
+        const water = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 1.58, 28), mats.clarifierWater);
+        water.position.set(tx, 0.78, tz);
+        jg.add(water);
+      }
+
+      // Power House, PLTS Solar Farm Array, TPS Terpadu & Maintenance Workshops
+      for (let r = 0; r < 3; r++) {
+        const wh = createSubdivMesh(extrudeCage(makeRoundedRectShape(15.5, 8.2, 1.1), 4.8, 0.2), mats.warehouseWall, 1);
+        wh.position.set(-2, 0, 2 + r * 13.5);
+        wh.castShadow = true;
+        jg.add(wh);
+
+        const pv = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.14, 6.2), mats.solarPV);
+        pv.position.set(-2, 4.86, 2 + r * 13.5);
+        jg.add(pv);
+      }
+
+      worldGroup.add(jg);
+    }
+    buildZonaJUtilities();
+
+    // =========================================================================
+    // 16. GPU-INSTANCED VILLAS (ZONA C), HOMES (ZONA D) & 4,200+ BOTANICAL TREES!
+    // =========================================================================
+    const dummy = new THREE.Object3D();
+
+    // Populate Luxury Villas in Zona C (120 Ha) & Landed Houses in Zona D (80 Ha) + Resort Cottages
+    const housePlacements = [];
+    // Zona C Luxury Villas (x: -28..106, z: -176..-74)
+    for (let x = -26; x <= 104; x += 7.6) {
+      for (let z = -174; z <= -74; z += 7.6) {
+        const jx = x + (Math.sin(z * 1.7) * 2.2);
+        const jz = z + (Math.cos(x * 1.3) * 2.2);
+        if (Math.hypot(jx - 58, jz + 116) < 13) continue; // keep mosque plaza clear
+        if (Math.hypot(jx - 36, jz + 110) < 11) continue; // keep clubhouse clear
+        if (getWaterClearance(jx, jz) < 4.5 || getBasinElevation(jx, jz) > 1.0 || isNearRoad(jx, jz, 3.2)) continue;
+        housePlacements.push([jx, jz, 1.05, true, Math.sin(jx) * 0.4]);
+      }
+    }
+    // Zona D Middle & Employee Housing Grid (x: -148..-36, z: -88..-6)
+    for (let x = -146; x <= -36; x += 6.2) {
+      for (let z = -86; z <= -6; z += 6.2) {
+        if (getWaterClearance(x, z) < 4.2 || getBasinElevation(x, z) > 1.0 || isNearRoad(x, z, 3.0)) continue;
+        // Skip low-rise apartment footprints
+        if (x > -66 && x < -40 && z > -64 && z < -32) continue;
+        housePlacements.push([x, z, 0.82, false, 0.12]);
+      }
+    }
+    // Zona H Outer Resort Neighborhood Villas (x: -62..68, z: 48..158)
+    for (let x = -58; x <= 66; x += 9.5) {
+      for (let z = 50; z <= 156; z += 9.5) {
+        if (Math.hypot(x - 34, z - 148) < 20) continue; // skip athletics track
+        if (getWaterClearance(x, z) < 8.5 || isNearRoad(x, z, 3.5)) continue;
+        housePlacements.push([x, z, 0.96, true, Math.cos(z) * 0.5]);
+      }
+    }
+
+    const hCount = housePlacements.length;
+    const hBodyCage = extrudeCage(makeRoundedRectShape(3.4, 2.8, 0.45), 2.5, 0.14);
+    const hRoofCage = extrudeCage(makeRoundedRectShape(3.8, 3.2, 0.5), 0.65, 0.22);
+    const houseBodyInst = new THREE.InstancedMesh(hBodyCage, mats.villaWall, hCount);
+    const houseRoofInst = new THREE.InstancedMesh(hRoofCage, mats.terracottaRoof, hCount);
+    houseBodyInst.castShadow = true;
+    houseRoofInst.castShadow = true;
+    registerSharedSubdiv([houseBodyInst], hBodyCage, 1);
+    registerSharedSubdiv([houseRoofInst], hRoofCage, 2);
+
+    housePlacements.forEach(([hx, hz, sc, isLux, rot], i) => {
+      dummy.position.set(hx, 0.05, hz);
+      dummy.scale.set(sc * (isLux ? 1.12 : 0.95), sc, sc);
+      dummy.rotation.set(0, rot, 0);
+      dummy.updateMatrix();
+      houseBodyInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(hx, 0.05 + 2.45 * sc, hz);
+      dummy.updateMatrix();
+      houseRoofInst.setMatrixAt(i, dummy.matrix);
+    });
+    worldGroup.add(houseBodyInst, houseRoofInst);
+
+    // Populate 4,200+ Organic Subdivided Tropical Trees across Greenbelts, Riverbanks, Parks & Mountains!
+    const treeCoords = [];
+    // 1. Riverbank & Lakeshore Lush Green Corridors
+    RIVER_SPLINES.forEach((rv) => {
+      for (let i = 0; i < rv.pts.length; i += 2) {
+        const p = rv.pts[i];
+        for (const side of [-1, 1]) {
+          const tx = p.x + side * (rv.halfW + 3.2 + (i % 3));
+          const tz = p.z + ((i % 2) * 2.5);
+          if (Math.hypot(tx - CBD_CENTER.x, tz - CBD_CENTER.z) < CBD_CANAL_OUTER_R + 2) continue;
+          if (getWaterClearance(tx, tz) > 2.0 && !isNearRoad(tx, tz, 2.2)) {
+            treeCoords.push([tx, getBasinElevation(tx, tz), tz, 0.95 + (i % 3) * 0.2]);
+          }
+        }
+      }
+    });
+
+    // 2. Valley Green Parks, Zona I Green Park, Zona C/D/H Gardens & Surrounding Rainforest Mountains
+    for (let i = 0; i < 3900; i++) {
+      const rx = (Math.random() - 0.5) * 680;
+      const rz = (Math.random() - 0.5) * 640;
+      const rCBD = Math.hypot(rx - CBD_CENTER.x, rz - CBD_CENTER.z);
+      if (rCBD < CBD_CANAL_OUTER_R + 1.5 && rCBD > 14) continue;
+      if (Math.hypot(rx + 124, rz - 128) < 28) continue; // keep Lion Gate clear
+      if (Math.hypot(rx + 112, rz + 138) < 36) continue; // keep Food Estate clear
+      if (Math.hypot(rx - 122, rz - 98) < 24) continue;  // keep Stadium pitch clear
+      if (Math.hypot(rx - 174, rz - 98) < 24) continue;  // keep Utilities clear
+      if (getWaterClearance(rx, rz) < 2.6 || isNearRoad(rx, rz, 2.6)) continue;
+
+      const ty = getBasinElevation(rx, rz);
+      treeCoords.push([rx, ty, rz, 0.85 + Math.random() * 0.95]);
+    }
+
+    function makeTreeCrownCage(rad) {
+      const g = new THREE.IcosahedronGeometry(rad, 0);
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const b = 1.0 + 0.15 * Math.sin(x * 3.0 + z * 2.6) + 0.08 * Math.cos(y * 3.8);
+        p.setXYZ(i, x * b, y * 0.86 * b, z * b);
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+
+    const tCount = treeCoords.length;
+    const trunkInst = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.12, 0.24, 1.6, 7),
+      new THREE.MeshStandardMaterial({ color: 0x573e2c, roughness: 0.9 }),
+      tCount
+    );
+    const treeCage1 = makeTreeCrownCage(1.25);
+    const treeCage2 = makeTreeCrownCage(0.92);
+    const treeMat1 = new THREE.MeshStandardMaterial({ color: 0x35692e, roughness: 0.84 });
+    const treeMat2 = new THREE.MeshStandardMaterial({ color: 0x4b843c, roughness: 0.82 });
+    const crownInst1 = new THREE.InstancedMesh(treeCage1, treeMat1, tCount);
+    const crownInst2 = new THREE.InstancedMesh(treeCage2, treeMat2, tCount);
+    crownInst1.castShadow = true;
+    registerSharedSubdiv([crownInst1], treeCage1, 2);
+    registerSharedSubdiv([crownInst2], treeCage2, 1);
+
+    treeCoords.forEach(([tx, ty, tz, s], idx) => {
+      dummy.position.set(tx, ty + 0.75 * s, tz);
+      dummy.scale.set(s, s, s);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      trunkInst.setMatrixAt(idx, dummy.matrix);
+
+      dummy.position.set(tx, ty + 1.95 * s, tz);
+      dummy.scale.set(s * 1.12, s * 0.85, s * 1.08);
+      dummy.updateMatrix();
+      crownInst1.setMatrixAt(idx, dummy.matrix);
+
+      const a = idx * 2.2;
+      dummy.position.set(tx + Math.cos(a) * 0.35 * s, ty + 2.38 * s, tz + Math.sin(a) * 0.35 * s);
+      dummy.scale.set(s * 0.95, s * 0.78, s * 0.92);
+      dummy.updateMatrix();
+      crownInst2.setMatrixAt(idx, dummy.matrix);
+    });
+    worldGroup.add(trunkInst, crownInst1, crownInst2);
+
+    // =========================================================================
+    // 17. ANIMATED RIVERBOATS CRUISING ALONG THE RIVER CORRIDORS & CBD CANAL!
+    // =========================================================================
+    const yachtShape = new THREE.Shape();
+    yachtShape.moveTo(0, 2.2);
+    yachtShape.quadraticCurveTo(0.82, 1.0, 0.75, -1.5);
+    yachtShape.quadraticCurveTo(0.6, -2.0, 0, -2.05);
+    yachtShape.quadraticCurveTo(-0.6, -2.0, -0.75, -1.5);
+    yachtShape.quadraticCurveTo(-0.82, 1.0, 0, 2.2);
+
+    const yachtGeo = extrudeCage(yachtShape, 0.52, 0.14);
+    const yachtMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f9fc, roughness: 0.2, clearcoat: 0.9 });
+    const yachtMeshes = [];
+    const cruisingBoats = [];
+
+    // 6 Boats orbiting Zona B Circular Canal + 6 Boats cruising East & SW River Corridors!
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(yachtGeo, yachtMat);
+      yachtMeshes.push(m);
+      worldGroup.add(m);
+      cruisingBoats.push({
+        type: 'orbit',
+        mesh: m,
+        r: 49.5 + (i % 2) * 2.2,
+        angle: (i / 6) * Math.PI * 2,
+        speed: (i % 2 === 0 ? 1 : -1) * 0.09
+      });
+    }
+
+    [RIVER_SPLINES[0], RIVER_SPLINES[2]].forEach((rv, sIdx) => {
+      const curve = new THREE.CatmullRomCurve3(rv.pts);
+      for (let b = 0; b < 3; b++) {
+        const m = new THREE.Mesh(yachtGeo, yachtMat);
+        yachtMeshes.push(m);
+        worldGroup.add(m);
+        cruisingBoats.push({
+          type: 'spline',
+          mesh: m,
+          curve,
+          t: b / 3,
+          speed: 0.024 + sIdx * 0.004
+        });
+      }
+    });
+    registerSharedSubdiv(yachtMeshes, yachtGeo, 2);
+
+    // =========================================================================
+    // 18. LIGHTING & ATMOSPHERE MODES (DAY GREEN POSTER / GOLDEN HOUR / NIGHT)
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0xf2f8ff, 0x4b6444, 0.95);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff9ed, 2.7);
+    sunLight.position.set(180, 240, 160);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 20;
+    sunLight.shadow.camera.far = 750;
+    const sd = 235;
+    sunLight.shadow.camera.left = -sd;
+    sunLight.shadow.camera.right = sd;
+    sunLight.shadow.camera.top = sd;
+    sunLight.shadow.camera.bottom = -sd;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    function setAtmosphere(mode) {
+      let emMult = 0.3;
+      if (mode === 'day') {
+        // Matches the vibrant lush green & clear blue daylight of the 500 Ha Masterplan Poster!
+        skyUniforms.uTopColor.value.setHex(0x1b63c4);
+        skyUniforms.uMidColor.value.setHex(0x6fb2ec);
+        skyUniforms.uHorizonColor.value.setHex(0xd7ecfa);
+        skyUniforms.uSunColor.value.setHex(0xfff9eb);
+        skyUniforms.uSunDir.value.set(180, 240, 160).normalize();
+        skyUniforms.uCloudOpacity.value = 0.42;
+
+        scene.fog.color.setHex(0xcbe3f5);
+        scene.fog.density = 0.00072;
+        hemiLight.color.setHex(0xf4f9ff);
+        hemiLight.groundColor.setHex(0x4b6645);
+        hemiLight.intensity = 0.98;
+        sunLight.color.setHex(0xfff9ed);
+        sunLight.intensity = 2.75;
+        sunLight.position.set(180, 240, 160);
+        renderer.toneMappingExposure = 1.08;
+        emMult = 0.28;
+      } else if (mode === 'golden') {
+        skyUniforms.uTopColor.value.setHex(0x285ea8);
+        skyUniforms.uMidColor.value.setHex(0x88b0d8);
+        skyUniforms.uHorizonColor.value.setHex(0xf2cba0);
+        skyUniforms.uSunColor.value.setHex(0xffd694);
+        skyUniforms.uSunDir.value.set(-220, 115, 140).normalize();
+        skyUniforms.uCloudOpacity.value = 0.5;
+
+        scene.fog.color.setHex(0xdcc3a5);
+        scene.fog.density = 0.00085;
+        hemiLight.color.setHex(0xffe4c4);
+        hemiLight.groundColor.setHex(0x485846);
+        hemiLight.intensity = 0.82;
+        sunLight.color.setHex(0xffb970);
+        sunLight.intensity = 2.65;
+        sunLight.position.set(-220, 115, 140);
+        renderer.toneMappingExposure = 1.12;
+        emMult = 0.95;
+      } else if (mode === 'night') {
+        skyUniforms.uTopColor.value.setHex(0x040914);
+        skyUniforms.uMidColor.value.setHex(0x0c1a34);
+        skyUniforms.uHorizonColor.value.setHex(0x192b48);
+        skyUniforms.uSunColor.value.setHex(0x7ea6e0);
+        skyUniforms.uSunDir.value.set(-140, 190, -120).normalize();
+        skyUniforms.uCloudOpacity.value = 0.16;
+
+        scene.fog.color.setHex(0x0b1629);
+        scene.fog.density = 0.00095;
+        hemiLight.color.setHex(0x2e4e86);
+        hemiLight.groundColor.setHex(0x0d1422);
+        hemiLight.intensity = 0.45;
+        sunLight.color.setHex(0x7ca6eb);
+        sunLight.intensity = 0.5;
+        sunLight.position.set(-140, 190, -120);
+        renderer.toneMappingExposure = 1.24;
+        emMult = 1.85;
+      }
+      emissiveMats.forEach((m) => {
+        m.emissiveIntensity = m.userData.baseEmissive * emMult;
+      });
+      rebuildEnvMap();
+    }
+    setAtmosphere('day');
+
+    // =========================================================================
+    // 19. INTERACTIVE A-J PINS, CAMERA FLY-TO & INSPECTOR CONTROLS
+    // =========================================================================
+    const pinsLayer = document.getElementById('pins-layer');
+    const listContainer = document.getElementById('zone-buttons-container');
+    const detailPopup = document.getElementById('detail-popup');
+    const pinEls = [];
+    const listEls = [];
+    let pinsVisible = true;
+    let camAnim = null;
+
+    function flyCamera(posArr, targetArr) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...posArr),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...targetArr),
+        t: 0
+      };
+    }
+
+    function selectZone(zone) {
+      pinEls.forEach((el, i) => el.classList.toggle('active', ZONES[i].id === zone.id));
+      listEls.forEach((el, i) => el.classList.toggle('active', ZONES[i].id === zone.id));
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+
+      const badge = document.getElementById('detail-letter');
+      badge.textContent = zone.id;
+      badge.style.background = zone.color;
+      document.getElementById('detail-title').textContent = `ZONA ${zone.id} — ${zone.name} (${zone.ha})`;
+      document.getElementById('detail-desc').textContent = zone.desc;
+      document.getElementById('detail-zonab-btn').style.display = zone.id === 'B' ? 'inline-block' : 'none';
+      detailPopup.classList.add('visible');
+
+      flyCamera(zone.camPos, zone.camTarget);
+    }
+
+    ZONES.forEach((zone) => {
+      const pin = document.createElement('div');
+      pin.className = 'zone-pin';
+      pin.style.setProperty('--pin-color', zone.color);
+      pin.innerHTML = `<span class="pin-letter">${zone.id}</span><span class="pin-title">${zone.name}</span><span class="pin-ha">${zone.ha}</span>`;
+      pin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectZone(zone);
+      });
+      pinsLayer.appendChild(pin);
+      pinEls.push(pin);
+
+      const item = document.createElement('div');
+      item.className = 'zone-item';
+      item.innerHTML = `
+        <div class="letter" style="background:${zone.color}">${zone.id}</div>
+        <div class="info">
+          <div class="top-line">
+            <span class="name">${zone.name}</span>
+            <span class="ha-badge">${zone.ha}</span>
+          </div>
+          <div class="mini-desc">${zone.short}</div>
+        </div>
+      `;
+      item.addEventListener('click', () => selectZone(zone));
+      listContainer.appendChild(item);
+      listEls.push(item);
+    });
+
+    document.getElementById('detail-close').addEventListener('click', () => {
+      detailPopup.classList.remove('visible');
+      pinEls.forEach((el) => el.classList.remove('active'));
+      listEls.forEach((el) => el.classList.remove('active'));
+    });
+
+    const CAM_PRESETS = {
+      poster:   { pos: [-14, 182, 318],  target: [6, 0, -8] },
+      topmap:   { pos: [6, 445, 24],     target: [6, 0, -10] },
+      liongate: { pos: [-124, 22, 188],  target: [-124, 9, 120] },
+      cbd:      { pos: [18, 52, 82],     target: [18, 16, -18] },
+      lake:     { pos: [-8, 38, 174],    target: [-6, 3, 94] },
+      stadium:  { pos: [165, 62, 185],   target: [138, 4, 62] }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        detailPopup.classList.remove('visible');
+        pinEls.forEach((el) => el.classList.remove('active'));
+        listEls.forEach((el) => el.classList.remove('active'));
+        const p = CAM_PRESETS[btn.dataset.preset];
+        if (p) flyCamera(p.pos, p.target);
+      });
+    });
+
+    [
+      ['time-day', 'day'],
+      ['time-golden', 'golden'],
+      ['time-night', 'night']
+    ].forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        document.querySelectorAll('[id^="time-"]').forEach((b) => b.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        setAtmosphere(mode);
+      });
+    });
+
+    // Apply Default 2x Loop Subdivision Surface!
+    applySubdivisionLevel(2);
+
+    document.querySelectorAll('.subdiv-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subdiv-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applySubdivisionLevel(parseInt(btn.dataset.subdiv, 10));
+      });
+    });
+
+    const wireInspectMats = [
+      mats.lionGold, mats.glassIcon, mats.glassSapphire, mats.glassPlatinum,
+      mats.crownCrystal, mats.podiumLuxury, mats.whiteArch, mats.travertine,
+      mats.hospitalWhite, mats.warehouseWall, mats.villaWall, mats.terracottaRoof,
+      treeMat1, treeMat2, yachtMat
+    ];
+    let wireOn = false;
+    const btnWire = document.getElementById('toggle-subwire');
+    btnWire.addEventListener('click', () => {
+      wireOn = !wireOn;
+      btnWire.classList.toggle('active', wireOn);
+      wireInspectMats.forEach((m) => { m.wireframe = wireOn; });
+    });
+
+    const uvInspectMats = [
+      mats.glassIcon, mats.glassSapphire, mats.glassPlatinum, mats.podiumLuxury,
+      mats.whiteArch, mats.travertine, mats.teakWood, mats.asphalt,
+      mats.parkGrass, mats.roofGarden, mats.hospitalWhite, mats.warehouseWall, mats.villaWall
+    ];
+    uvInspectMats.forEach((m) => {
+      m.userData.origMap = m.map;
+      m.userData.origCol = m.color.getHex();
+    });
+    let uvCheckOn = false;
+    const btnUV = document.getElementById('toggle-uvcheck');
+    btnUV.addEventListener('click', () => {
+      uvCheckOn = !uvCheckOn;
+      btnUV.classList.toggle('active', uvCheckOn);
+      uvInspectMats.forEach((m) => {
+        m.map = uvCheckOn ? uvCheckerTex : m.userData.origMap;
+        m.color.setHex(uvCheckOn ? 0xffffff : m.userData.origCol);
+        m.needsUpdate = true;
+      });
+    });
+
+    const btnPins = document.getElementById('toggle-pins');
+    btnPins.addEventListener('click', () => {
+      pinsVisible = !pinsVisible;
+      btnPins.textContent = `Pin A–J: ${pinsVisible ? 'ON' : 'OFF'}`;
+      btnPins.classList.toggle('active', pinsVisible);
+      pinsLayer.style.display = pinsVisible ? 'block' : 'none';
+    });
+
+    const btnBorder = document.getElementById('toggle-border');
+    btnBorder.addEventListener('click', () => {
+      boundaryGroup.visible = !boundaryGroup.visible;
+      btnBorder.textContent = `Batas 500Ha: ${boundaryGroup.visible ? 'ON' : 'OFF'}`;
+      btnBorder.classList.toggle('active', boundaryGroup.visible);
+    });
+
+    let simRunning = true;
+    const btnSim = document.getElementById('toggle-sim');
+    btnSim.addEventListener('click', () => {
+      simRunning = !simRunning;
+      btnSim.textContent = `Animasi: ${simRunning ? 'ON' : 'OFF'}`;
+      btnSim.classList.toggle('active', simRunning);
+    });
+
+    const btnOrbit = document.getElementById('toggle-orbit');
+    btnOrbit.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 0.6;
+      btnOrbit.classList.toggle('active', controls.autoRotate);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const overlay = document.getElementById('loading-overlay');
+    requestAnimationFrame(() => {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 550);
+    });
+
+    // =========================================================================
+    // 20. ANIMATION LOOP (RIVER FLOW, 5 FOUNTAIN CLUSTERS, YACHTS & CAMERA)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const projVec = new THREE.Vector3();
+    const tmpPos = new THREE.Vector3();
+    const tmpTan = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      skyUniforms.uTime.value = elapsed;
+
+      if (simRunning) {
+        waterNormalTex.offset.x = elapsed * 0.03;
+        waterNormalTex.offset.y = elapsed * 0.022;
+
+        // Update All 5 Fountain Clusters (CBD Fountain, 3 Lake H Fountains, Lion Gate Fountain)
+        const dp = dropGeo.attributes.position;
+        for (let i = 0; i < TOTAL_DROPS; i++) {
+          const d = allFountainDrops[i];
+          const age = (elapsed * 1.15 + d.phase) % d.life;
+          const r = d.rStart + d.vr * age;
+          const y = 0.4 + d.vy * age - 0.5 * 14.5 * age * age;
+          dp.setXYZ(i, d.cx + Math.cos(d.angle) * r, Math.max(0.0, y), d.cz + Math.sin(d.angle) * r);
+        }
+        dp.needsUpdate = true;
+
+        // Update Riverboats on Circular CBD Canal & Main River Splines
+        cruisingBoats.forEach((b) => {
+          if (b.type === 'orbit') {
+            b.angle += b.speed * dt;
+            b.mesh.position.set(
+              CBD_CENTER.x + Math.sin(b.angle) * b.r,
+              -0.30,
+              CBD_CENTER.z + Math.cos(b.angle) * b.r
+            );
+            b.mesh.rotation.y = b.angle + (b.speed > 0 ? -Math.PI / 2 : Math.PI / 2);
+          } else {
+            b.t = (b.t + b.speed * dt) % 1.0;
+            b.curve.getPointAt(b.t, tmpPos);
+            b.curve.getTangentAt(b.t, tmpTan);
+            b.mesh.position.set(tmpPos.x, -0.30, tmpPos.z);
+            b.mesh.rotation.y = Math.atan2(-tmpTan.x, -tmpTan.z);
+          }
+        });
+      }
+
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + 0.03);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (pinsVisible) {
+        const hw = window.innerWidth / 2;
+        const hh = window.innerHeight / 2;
+        ZONES.forEach((zone, idx) => {
+          projVec.set(...zone.pinPos).project(camera);
+          const el = pinEls[idx];
+          if (projVec.z > 1) {
+            el.style.display = 'none';
+          } else {
+            el.style.display = 'flex';
+            el.style.left = `${projVec.x * hw + hw}px`;
+            el.style.top = `${-projVec.y * hh + hh}px`;
+          }
+        });
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>

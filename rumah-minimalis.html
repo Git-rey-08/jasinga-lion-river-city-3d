@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumah Minimalis Modern 2 Lantai — 3D Interactive Architecture</title>
+  <style>
+    :root {
+      --bg-panel: rgba(15, 19, 26, 0.78);
+      --border-panel: rgba(255, 255, 255, 0.12);
+      --text-main: #f3f5f8;
+      --text-muted: #9aa4b2;
+      --accent: #e5a952;
+      --accent-hover: #f2be6f;
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1117;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Header Badge */
+    .brand-card {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-panel);
+      border-radius: 14px;
+      padding: 14px 18px;
+      max-width: 320px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .brand-card h1 {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .brand-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Control Panel */
+    .controls-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      width: 280px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-panel);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    button.active {
+      background: rgba(229, 169, 82, 0.22);
+      border-color: var(--accent);
+      color: #ffd89b;
+      font-weight: 600;
+    }
+
+    .hint-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-panel);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 16px;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .hint-bar span strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #0d1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.45s ease;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 720px) {
+      .brand-card {
+        max-width: calc(100vw - 32px);
+        top: 12px;
+        left: 16px;
+        padding: 10px 14px;
+      }
+      .controls-panel {
+        top: auto;
+        bottom: 12px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+        max-height: 44vh;
+      }
+      .hint-bar {
+        display: none;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div style="font-size: 13px; color: #9aa4b2;">Merender Rumah Minimalis 3D...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="brand-card">
+    <span class="brand-tag">Interactive 3D Architecture</span>
+    <h1>Rumah Minimalis Tropis 2 Lantai</h1>
+    <p>Dilengkapi kolam renang samping, balkon kaca, kisi-kisi kayu jati, carport kantilever, & interior lengkap.</p>
+  </div>
+
+  <div class="controls-panel">
+    <div class="control-group">
+      <div class="control-label">Suasana Waktu</div>
+      <div class="btn-grid">
+        <button id="time-day" class="active">Siang</button>
+        <button id="time-sunset">Sore</button>
+        <button id="time-night">Malam</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Potongan Lantai (Cutaway)</div>
+      <div class="btn-grid">
+        <button id="cut-full" class="active">Utuh</button>
+        <button id="cut-roof">Buka Atap</button>
+        <button id="cut-l1">Lantai 1</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Sudut Kamera</div>
+      <div class="btn-grid two-col">
+        <button data-cam="hero" class="cam-btn active">Perspektif Utama</button>
+        <button data-cam="front" class="cam-btn">Fasad Depan</button>
+        <button data-cam="pool" class="cam-btn">Kolam & Taman</button>
+        <button data-cam="balcony" class="cam-btn">Balkon Lantai 2</button>
+        <button data-cam="top" class="cam-btn">Tampak Atas</button>
+        <button data-cam="carport" class="cam-btn">Area Carport</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Fitur Tambahan</div>
+      <div class="btn-grid two-col">
+        <button id="toggle-lights" class="active">Lampu: ON</button>
+        <button id="toggle-rotate">Putar Otomatis</button>
+        <button id="toggle-wire">Wireframe</button>
+        <button id="reset-view">Reset Kamera</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-bar">
+    <span><strong>Klik Kiri + Geser:</strong> Putar 360°</span>
+    <span><strong>Scroll:</strong> Zoom In/Out</span>
+    <span><strong>Klik Kanan + Geser:</strong> Geser Posisi</span>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. SCENE, RENDERER & CAMERA
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdbe9f6);
+    scene.fog = new THREE.FogExp2(0xdbe9f6, 0.009);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.2, 250);
+    camera.position.set(17.5, 11.2, 20.5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.5, 2.8, 0.5);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.015;
+    controls.minDistance = 5;
+    controls.maxDistance = 55;
+
+    // =========================================================================
+    // 2. PROCEDURAL TEXTURES (WOOD, STONE, CONCRETE, WATER, GRASS)
+    // =========================================================================
+    function createWoodTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#9c6635';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 64; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(65, 36, 15, 0.16)' : 'rgba(218, 165, 108, 0.12)';
+        ctx.fillRect(0, i * 4, 256, 2 + (i % 3));
+      }
+      for (let plank = 0; plank < 8; plank++) {
+        ctx.fillStyle = 'rgba(35, 18, 6, 0.35)';
+        ctx.fillRect(0, plank * 32, 256, 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createStoneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3c4045';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 16; y++) {
+        const offset = (y % 2) * 32;
+        for (let x = -1; x < 5; x++) {
+          const shade = 52 + ((x * 13 + y * 29) % 24);
+          ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
+          ctx.fillRect(x * 64 + offset + 1, y * 16 + 1, 62, 14);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPoolTileTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0e7c90';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const v = (x * 17 + y * 31) % 26;
+          ctx.fillStyle = `rgb(${16 + v}, ${135 + v}, ${158 + v})`;
+          ctx.fillRect(x * 16 + 1, y * 16 + 1, 14, 14);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 6);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const woodTex = createWoodTexture();
+    const deckWoodTex = createWoodTexture();
+    deckWoodTex.repeat.set(2, 5);
+    const stoneTex = createStoneTexture();
+    const poolTileTex = createPoolTileTexture();
+
+    // =========================================================================
+    // 3. MATERIALS
+    // =========================================================================
+    const mats = {
+      whiteWall: new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.78, metalness: 0.02 }),
+      warmConcrete: new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85, metalness: 0.04 }),
+      darkCharcoal: new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.55, metalness: 0.25 }),
+      blackMetal: new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.35, metalness: 0.75 }),
+      andesiteStone: new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88, metalness: 0.05 }),
+      teakWood: new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.58, metalness: 0.05 }),
+      deckWood: new THREE.MeshStandardMaterial({ map: deckWoodTex, roughness: 0.65, metalness: 0.04 }),
+      interiorFloor: new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.42, metalness: 0.05 }),
+      grass: new THREE.MeshStandardMaterial({ color: 0x4e7c44, roughness: 0.95 }),
+      soilBase: new THREE.MeshStandardMaterial({ color: 0x1f242b, roughness: 0.9 }),
+      driveway: new THREE.MeshStandardMaterial({ color: 0x8f9499, roughness: 0.86 }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0xcbe6f5,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.08,
+        metalness: 0.1,
+        reflectivity: 0.92,
+        depthWrite: false
+      }),
+      railingGlass: new THREE.MeshPhysicalMaterial({
+        color: 0xdff2fa,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.06,
+        metalness: 0.08,
+        depthWrite: false
+      }),
+      poolTile: new THREE.MeshStandardMaterial({ map: poolTileTex, roughness: 0.35 }),
+      water: new THREE.MeshPhysicalMaterial({
+        color: 0x27b9d9,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.08,
+        metalness: 0.05,
+        transmission: 0.35
+      }),
+      fabricSofa: new THREE.MeshStandardMaterial({ color: 0xd5cec2, roughness: 0.9 }),
+      fabricAccent: new THREE.MeshStandardMaterial({ color: 0x3b5266, roughness: 0.85 }),
+      foliageDark: new THREE.MeshStandardMaterial({ color: 0x2f5e2e, roughness: 0.85 }),
+      foliageLight: new THREE.MeshStandardMaterial({ color: 0x4d8444, roughness: 0.82 }),
+      trunk: new THREE.MeshStandardMaterial({ color: 0x5c4330, roughness: 0.9 }),
+      solarPanel: new THREE.MeshStandardMaterial({ color: 0x132640, roughness: 0.22, metalness: 0.65 }),
+      ledGlow: new THREE.MeshStandardMaterial({
+        color: 0xffe2a8,
+        emissive: 0xffb84d,
+        emissiveIntensity: 1.4,
+        roughness: 0.3
+      }),
+      poolGlow: new THREE.MeshStandardMaterial({
+        color: 0x9bf6ff,
+        emissive: 0x3ce6ff,
+        emissiveIntensity: 1.6,
+        roughness: 0.2
+      })
+    };
+
+    // Helper for creating shadow-casting boxes cleanly
+    function makeBox(w, h, d, mat, x, y, z, parent, cast = true, receive = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Helper for framed glass panels
+    function makeFramedWindow(w, h, frameDepth, parent, x, y, z, rotY = 0, mullions = 2) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      const t = 0.06;
+      // Top, bottom, left, right frame
+      makeBox(w, t, frameDepth, mats.blackMetal, 0, h / 2 - t / 2, 0, g);
+      makeBox(w, t, frameDepth, mats.blackMetal, 0, -h / 2 + t / 2, 0, g);
+      makeBox(t, h, frameDepth, mats.blackMetal, -w / 2 + t / 2, 0, 0, g);
+      makeBox(t, h, frameDepth, mats.blackMetal, w / 2 - t / 2, 0, 0, g);
+      // Intermediate vertical mullions
+      for (let i = 1; i < mullions; i++) {
+        const mx = -w / 2 + (w / mullions) * i;
+        makeBox(t * 0.85, h - t * 2, frameDepth * 0.9, mats.blackMetal, mx, 0, 0, g);
+      }
+      // Glass pane
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(w - t * 2, h - t * 2, 0.025), mats.glass);
+      g.add(pane);
+      parent.add(g);
+      return g;
+    }
+
+    // =========================================================================
+    // 4. ARCHITECTURAL GROUPS (FOR CUTAWAY TOGGLES)
+    // =========================================================================
+    const siteGroup = new THREE.Group();
+    const groundFloorGroup = new THREE.Group();
+    const secondFloorGroup = new THREE.Group();
+    const roofGroup = new THREE.Group();
+    scene.add(siteGroup, groundFloorGroup, secondFloorGroup, roofGroup);
+
+    // =========================================================================
+    // 5. SITE, GARDEN, DRIVEWAY & SWIMMING POOL
+    // =========================================================================
+    // Plot Foundation Base (24m x 22m)
+    makeBox(24.4, 0.45, 22.4, mats.soilBase, 0, -0.23, 0.5, siteGroup, false, true);
+    // Main Grass Lawn (split around pool so pool basin sits sunken cleanly)
+    // West + Front + Back lawn slabs
+    makeBox(18.4, 0.04, 21.8, mats.grass, -2.8, 0.01, 0.5, siteGroup, false, true);
+    makeBox(5.6, 0.04, 5.0, mats.grass, 9.2, 0.01, -7.9, siteGroup, false, true);
+    makeBox(5.6, 0.04, 4.4, mats.grass, 9.2, 0.01, 9.2, siteGroup, false, true);
+    makeBox(1.4, 0.04, 12.6, mats.grass, 11.3, 0.01, 0.9, siteGroup, false, true);
+
+    // Carport Concrete Driveway & Paver Groves
+    makeBox(6.0, 0.06, 13.8, mats.driveway, -6.1, 0.03, 4.3, siteGroup, false, true);
+    for (let z = 4.6; z <= 10.6; z += 1.2) {
+      makeBox(5.8, 0.065, 0.08, mats.darkCharcoal, -6.1, 0.033, z, siteGroup, false, true);
+    }
+
+    // Entrance Stepping Stones
+    for (let z = 5.4; z <= 10.6; z += 0.95) {
+      makeBox(1.55, 0.07, 0.62, mats.warmConcrete, 0.25, 0.035, z, siteGroup, true, true);
+    }
+
+    // Ground Plinth under House Lantai 1 (x: -3.1 to 6.3 => w=9.4, center=1.6; z: -5.3 to 4.3 => d=9.6, center=-0.5)
+    makeBox(9.4, 0.28, 9.6, mats.warmConcrete, 1.6, 0.14, -0.5, siteGroup);
+    // Floating front steps with warm under-step LED strips
+    makeBox(2.8, 0.14, 0.65, mats.warmConcrete, 0.25, 0.07, 4.62, siteGroup);
+    makeBox(2.7, 0.03, 0.04, mats.ledGlow, 0.25, 0.125, 4.93, siteGroup, false, false);
+    makeBox(9.2, 0.03, 0.04, mats.ledGlow, 1.6, 0.26, 4.29, siteGroup, false, false);
+
+    // Wooden Pool Deck surrounding sunken pool [pool inner: x 6.75..10.25, z -1.4..6.4]
+    makeBox(4.3, 0.24, 3.9, mats.deckWood, 8.45, 0.12, -3.35, siteGroup); // North lounge deck
+    makeBox(0.45, 0.24, 8.4, mats.deckWood, 6.525, 0.12, 2.8, siteGroup); // West edge
+    makeBox(0.35, 0.24, 8.4, mats.deckWood, 10.425, 0.12, 2.8, siteGroup); // East edge
+    makeBox(3.5, 0.24, 0.6, mats.deckWood, 8.5, 0.12, 6.7, siteGroup); // South edge
+
+    // Sunken Pool Basin (y = -0.82 to 0.23)
+    makeBox(3.6, 0.08, 7.9, mats.poolTile, 8.5, -0.82, 2.5, siteGroup, false, true); // Pool bottom
+    makeBox(3.6, 1.05, 0.1, mats.poolTile, 8.5, -0.3, -1.42, siteGroup, false, true);
+    makeBox(3.6, 1.05, 0.1, mats.poolTile, 8.5, -0.3, 6.42, siteGroup, false, true);
+    makeBox(0.1, 1.05, 7.8, mats.poolTile, 6.75, -0.3, 2.5, siteGroup, false, true);
+    makeBox(0.1, 1.05, 7.8, mats.poolTile, 10.25, -0.3, 2.5, siteGroup, false, true);
+    // Underwater LED strips
+    makeBox(0.04, 0.08, 5.6, mats.poolGlow, 6.81, -0.25, 2.5, siteGroup, false, false);
+    makeBox(0.04, 0.08, 5.6, mats.poolGlow, 10.19, -0.25, 2.5, siteGroup, false, false);
+
+    // Animated Water Surface
+    const waterGeo = new THREE.PlaneGeometry(3.4, 7.74, 24, 48);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterPosAttr = waterGeo.attributes.position;
+    const waterBaseY = new Float32Array(waterPosAttr.count);
+    for (let i = 0; i < waterPosAttr.count; i++) waterBaseY[i] = waterPosAttr.getY(i);
+    const waterMesh = new THREE.Mesh(waterGeo, mats.water);
+    waterMesh.position.set(8.5, 0.15, 2.5);
+    siteGroup.add(waterMesh);
+
+    // Pool Sun Loungers (on North deck, z = -3.3)
+    function makeLounger(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.24, z);
+      makeBox(0.75, 0.14, 1.85, mats.darkCharcoal, 0, 0.09, 0, g);
+      makeBox(0.7, 0.08, 1.25, mats.fabricSofa, 0, 0.19, 0.26, g);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.62), mats.fabricSofa);
+      back.position.set(0, 0.34, -0.58);
+      back.rotation.x = 0.48;
+      back.castShadow = true;
+      g.add(back);
+      siteGroup.add(g);
+    }
+    makeLounger(7.6, -3.2);
+    makeLounger(9.1, -3.2);
+    makeBox(0.45, 0.28, 0.45, mats.teakWood, 8.35, 0.38, -3.1, siteGroup);
+
+    // Perimeter Minimalist Garden Walls (Back & Sides)
+    makeBox(23.8, 2.1, 0.22, mats.warmConcrete, 0, 1.05, -10.3, siteGroup);
+    makeBox(0.22, 2.1, 21.4, mats.warmConcrete, -11.8, 1.05, 0.4, siteGroup);
+    makeBox(0.22, 2.1, 21.4, mats.warmConcrete, 11.8, 1.05, 0.4, siteGroup);
+    // Low Front Architectural Wall + Wood Slats (Right side only, keeping driveway & entry open)
+    makeBox(9.4, 0.65, 0.24, mats.andesiteStone, 7.1, 0.325, 11.0, siteGroup);
+    for (let i = 0; i < 5; i++) {
+      makeBox(9.2, 0.07, 0.06, mats.teakWood, 7.1, 0.76 + i * 0.13, 11.0, siteGroup);
+    }
+    makeBox(2.6, 0.65, 0.24, mats.andesiteStone, -10.5, 0.325, 11.0, siteGroup);
+
+    // Tropical Trees & Garden Shrubs
+    function makeTropicalTree(x, z, scale = 1) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * scale, 0.17 * scale, 2.4 * scale, 8), mats.trunk);
+      trunk.position.y = 1.2 * scale;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const crowns = [
+        [0, 2.6, 0, 1.15],
+        [0.55, 2.3, 0.35, 0.85],
+        [-0.5, 2.35, -0.3, 0.82],
+        [0.2, 3.1, -0.25, 0.78]
+      ];
+      crowns.forEach(([cx, cy, cz, r], idx) => {
+        const m = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(r * scale, 1),
+          idx % 2 === 0 ? mats.foliageDark : mats.foliageLight
+        );
+        m.position.set(cx * scale, cy * scale, cz * scale);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        g.add(m);
+      });
+      siteGroup.add(g);
+    }
+
+    makeTropicalTree(-10.3, 8.6, 1.1);
+    makeTropicalTree(-10.2, -7.2, 1.25);
+    makeTropicalTree(9.4, -8.2, 1.15);
+    makeTropicalTree(4.3, 9.2, 0.88);
+
+    // Ornamental bushes along walls & entry
+    function makeRowBushes(startX, endX, z, yBase, count, radius = 0.34) {
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0.5 : i / (count - 1);
+        const bx = startX + (endX - startX) * t;
+        const bush = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(radius * (0.85 + (i % 3) * 0.12), 1),
+          i % 2 === 0 ? mats.foliageLight : mats.foliageDark
+        );
+        bush.position.set(bx, yBase + radius * 0.65, z);
+        bush.castShadow = true;
+        siteGroup.add(bush);
+      }
+    }
+    makeRowBushes(2.8, 10.8, 10.3, 0, 10, 0.36);
+    makeRowBushes(-2.7, -1.1, 4.75, 0, 4, 0.3);
+
+    // =========================================================================
+    // 6. GROUND FLOOR (LANTAI 1: y = 0.28 to 3.48)
+    // =========================================================================
+    const y1 = 0.28;
+    const h1 = 3.20;
+    const yc1 = y1 + h1 / 2; // 1.88
+
+    // Interior finished floor
+    makeBox(9.0, 0.04, 9.2, mats.interiorFloor, 1.6, y1 + 0.02, -0.5, groundFloorGroup, false, true);
+
+    // North Back Wall (z = -5.15)
+    makeBox(9.4, h1, 0.26, mats.whiteWall, 1.6, yc1, -5.15, groundFloorGroup);
+
+    // West Wall (x = -2.97, between living room & carport)
+    makeBox(0.26, h1, 7.6, mats.andesiteStone, -2.97, yc1, -1.48, groundFloorGroup);
+    // Front-West corner accent window + pier
+    makeBox(0.26, h1, 0.6, mats.andesiteStone, -2.97, yc1, 3.98, groundFloorGroup);
+    makeFramedWindow(1.36, 2.3, 0.2, groundFloorGroup, -2.97, y1 + 1.55, 3.0, Math.PI / 2, 1);
+    makeBox(0.26, 0.4, 1.36, mats.andesiteStone, -2.97, y1 + 0.2, 3.0, groundFloorGroup);
+    makeBox(0.26, 0.5, 1.36, mats.andesiteStone, -2.97, y1 + 2.95, 3.0, groundFloorGroup);
+
+    // East Wall facing Pool (x = 6.17): Corner piers + huge panoramic sliding glass door!
+    makeBox(0.26, h1, 1.5, mats.whiteWall, 6.17, yc1, -4.53, groundFloorGroup);
+    makeBox(0.26, 0.35, 7.1, mats.whiteWall, 6.17, y1 + 3.025, -0.23, groundFloorGroup); // Lintel
+    makeFramedWindow(7.05, 2.85, 0.16, groundFloorGroup, 6.17, y1 + 1.425, -0.23, Math.PI / 2, 4);
+    // Sleek black corner steel column at South-East panoramic glass corner
+    makeBox(0.18, h1, 0.18, mats.blackMetal, 6.16, yc1, 4.16, groundFloorGroup);
+
+    // South Front Wall (z = 4.17)
+    // Left Stone Feature Pier
+    makeBox(2.2, h1, 0.3, mats.andesiteStone, -2.0, yc1, 4.15, groundFloorGroup);
+    // Recessed Entrance Foyer Alcove (x: -0.9 to 1.35, recessed to z = 3.55)
+    makeBox(0.24, h1, 0.75, mats.whiteWall, -0.9, yc1, 3.85, groundFloorGroup);
+    makeBox(0.24, h1, 0.75, mats.whiteWall, 1.35, yc1, 3.85, groundFloorGroup);
+    makeBox(2.45, 0.38, 0.78, mats.teakWood, 0.225, y1 + 3.01, 3.88, groundFloorGroup); // Wood foyer ceiling
+    // Pivot Teak Front Door (z = 3.55)
+    makeBox(1.32, 2.78, 0.1, mats.teakWood, 0.48, y1 + 1.39, 3.55, groundFloorGroup);
+    makeBox(0.04, 1.45, 0.08, mats.blackMetal, -0.02, y1 + 1.35, 3.63, groundFloorGroup); // Door pull bar
+    // Frosted/clear glass sidelight beside front door
+    makeFramedWindow(0.62, 2.78, 0.12, groundFloorGroup, -0.48, y1 + 1.39, 3.55, 0, 1);
+
+    // Front Living Room Panoramic Glass (x: 1.47 to 6.08, z = 4.16)
+    makeBox(4.75, 0.35, 0.24, mats.whiteWall, 3.8, y1 + 3.025, 4.16, groundFloorGroup);
+    makeFramedWindow(4.62, 2.85, 0.16, groundFloorGroup, 3.78, y1 + 1.425, 4.16, 0, 3);
+
+    // Carport Cantilever Canopy (x: -9.2 to -3.0 => w=6.2, center=-6.1; z: -2.8 to 4.2 => d=7.0, center=0.7)
+    makeBox(6.2, 0.26, 7.0, mats.darkCharcoal, -6.1, 3.38, 0.7, groundFloorGroup);
+    makeBox(5.9, 0.04, 6.7, mats.teakWood, -6.05, 3.24, 0.7, groundFloorGroup); // Wood soffit
+    // Slender steel carport columns + vertical timber screen
+    makeBox(0.18, 3.22, 0.18, mats.blackMetal, -8.95, 1.64, -2.5, groundFloorGroup);
+    makeBox(0.18, 3.22, 0.18, mats.blackMetal, -8.95, 1.64, 3.9, groundFloorGroup);
+    for (let z = -2.1; z <= 1.8; z += 0.28) {
+      makeBox(0.07, 3.18, 0.11, mats.teakWood, -8.95, 1.64, z, groundFloorGroup);
+    }
+
+    // --- LANTAI 1 INTERIOR FURNITURE ---
+    // Living Room Rug, L-Sofa, Coffee Table, TV Wall
+    makeBox(3.4, 0.02, 2.6, mats.warmConcrete, 3.1, y1 + 0.045, 1.7, groundFloorGroup, false, true);
+    // L-Sofa
+    makeBox(2.4, 0.42, 0.88, mats.fabricSofa, 3.3, y1 + 0.25, 2.45, groundFloorGroup);
+    makeBox(2.4, 0.45, 0.2, mats.fabricSofa, 3.3, y1 + 0.58, 2.79, groundFloorGroup);
+    makeBox(0.88, 0.42, 1.55, mats.fabricSofa, 4.06, y1 + 0.25, 1.35, groundFloorGroup);
+    makeBox(0.2, 0.45, 1.55, mats.fabricSofa, 4.4, y1 + 0.58, 1.35, groundFloorGroup);
+    // Accent cushions
+    makeBox(0.36, 0.28, 0.14, mats.fabricAccent, 2.5, y1 + 0.56, 2.64, groundFloorGroup);
+    makeBox(0.36, 0.28, 0.14, mats.fabricAccent, 4.15, y1 + 0.56, 2.64, groundFloorGroup);
+    // Coffee Table
+    makeBox(1.2, 0.32, 0.72, mats.teakWood, 2.95, y1 + 0.2, 1.3, groundFloorGroup);
+
+    // West Interior TV Console & Wood Slat Backdrop
+    makeBox(0.08, 2.6, 2.8, mats.teakWood, -2.79, y1 + 1.45, 1.4, groundFloorGroup);
+    makeBox(0.46, 0.42, 2.5, mats.darkCharcoal, -2.58, y1 + 0.32, 1.4, groundFloorGroup);
+    makeBox(0.07, 1.05, 1.85, mats.blackMetal, -2.72, y1 + 1.45, 1.4, groundFloorGroup); // 75" TV
+
+    // Dining Area & Kitchen Island (North-East overlooking pool)
+    makeBox(2.1, 0.07, 1.0, mats.teakWood, 3.7, y1 + 0.76, -2.15, groundFloorGroup);
+    makeBox(0.1, 0.72, 0.8, mats.blackMetal, 2.85, y1 + 0.38, -2.15, groundFloorGroup);
+    makeBox(0.1, 0.72, 0.8, mats.blackMetal, 4.55, y1 + 0.38, -2.15, groundFloorGroup);
+    for (const cx of [3.2, 4.2]) {
+      for (const cz of [-1.45, -2.85]) {
+        makeBox(0.46, 0.44, 0.46, mats.fabricAccent, cx, y1 + 0.24, cz, groundFloorGroup);
+      }
+    }
+    // Minimalist Kitchen Back Counter & Island (North wall)
+    makeBox(3.4, 0.9, 0.65, mats.darkCharcoal, 3.7, y1 + 0.47, -4.65, groundFloorGroup);
+    makeBox(3.42, 0.05, 0.68, mats.whiteWall, 3.7, y1 + 0.94, -4.65, groundFloorGroup);
+
+    // Floating Wooden Staircase (North-West: x from -2.4 to 1.4, z = -4.25)
+    const stepsCount = 14;
+    for (let s = 0; s < stepsCount; s++) {
+      const sx = -2.3 + s * 0.275;
+      const sy = y1 + 0.22 + s * 0.245;
+      makeBox(0.32, 0.065, 1.15, mats.teakWood, sx, sy, -4.25, groundFloorGroup);
+    }
+    // Glass stair balustrade
+    const stairRail = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.88, 0.03), mats.railingGlass);
+    stairRail.position.set(-0.42, y1 + 2.2, -3.66);
+    stairRail.rotation.z = Math.atan2(3.2, 3.6);
+    groundFloorGroup.add(stairRail);
+
+    // =========================================================================
+    // 7. SECOND FLOOR (LANTAI 2: y = 3.48 to 6.74)
+    // =========================================================================
+    const y2 = 3.48;
+    const slabH = 0.26;
+    const y2Floor = y2 + slabH; // 3.74
+    const h2 = 3.00;
+    const yc2 = y2Floor + h2 / 2; // 5.24
+
+    // 2nd Floor Slab built around Stairwell Void [x: -2.45..1.55, z: -4.95..-3.55]
+    // South main slab (covers living room, carport overhang, & front balcony!)
+    makeBox(12.1, slabH, 8.25, mats.whiteWall, 0.45, y2 + slabH / 2, 0.575, secondFloorGroup);
+    // North-East slab (behind stairwell)
+    makeBox(4.95, slabH, 1.75, mats.whiteWall, 4.025, y2 + slabH / 2, -4.425, secondFloorGroup);
+    // North-West slab
+    makeBox(3.15, slabH, 1.75, mats.whiteWall, -4.025, y2 + slabH / 2, -4.425, secondFloorGroup);
+
+    // Interior floor finish on Lantai 2 (wood parquet look)
+    makeBox(3.9, 0.03, 9.4, mats.teakWood, -3.55, y2Floor + 0.015, -0.5, secondFloorGroup, false, true);
+    makeBox(7.6, 0.03, 6.1, mats.interiorFloor, 2.3, y2Floor + 0.015, -0.45, secondFloorGroup, false, true);
+    makeBox(4.6, 0.03, 1.6, mats.interiorFloor, 3.8, y2Floor + 0.015, -4.3, secondFloorGroup, false, true);
+    // Balcony outdoor deck tile
+    makeBox(7.7, 0.03, 1.95, mats.deckWood, 2.45, y2Floor + 0.015, 3.65, secondFloorGroup, false, true);
+
+    // --- LEFT CANTILEVERED ARCHITECTURAL BOX (x: -5.6 to -1.5, z: -5.3 to 4.7) ---
+    // Iconic dark charcoal outer C-portal frame wrapping the cantilevered box
+    makeBox(4.35, 0.22, 0.55, mats.darkCharcoal, -3.55, y2Floor + h2 - 0.05, 4.55, secondFloorGroup);
+    makeBox(4.35, 0.2, 0.55, mats.darkCharcoal, -3.55, y2 + 0.1, 4.55, secondFloorGroup);
+    makeBox(0.22, h2 + 0.3, 0.55, mats.darkCharcoal, -5.62, yc2, 4.55, secondFloorGroup);
+    makeBox(0.22, h2 + 0.3, 0.55, mats.darkCharcoal, -1.48, yc2, 4.55, secondFloorGroup);
+
+    // Left box walls
+    makeBox(0.25, h2, 9.9, mats.whiteWall, -5.48, yc2, -0.35, secondFloorGroup); // West outer wall
+    makeBox(0.24, h2, 2.15, mats.whiteWall, -1.6, yc2, 3.62, secondFloorGroup); // East return wall by balcony
+    // Front wall of Left Box with recessed window + vertical timber brise-soleil louvers!
+    makeBox(3.9, 0.65, 0.24, mats.whiteWall, -3.55, y2Floor + 0.325, 4.35, secondFloorGroup);
+    makeBox(3.9, 0.45, 0.24, mats.whiteWall, -3.55, y2Floor + h2 - 0.225, 4.35, secondFloorGroup);
+    makeFramedWindow(3.6, 1.9, 0.16, secondFloorGroup, -3.55, y2Floor + 1.6, 4.35, 0, 3);
+    // 11 Vertical Teak Wood Sun-Shading Louvers (Kisi-kisi Fasad)
+    for (let i = 0; i < 11; i++) {
+      const lx = -5.2 + i * 0.19;
+      makeBox(0.06, h2 - 0.18, 0.18, mats.teakWood, lx, yc2, 4.62, secondFloorGroup);
+    }
+
+    // --- MAIN UPPER VOLUME (x: -1.5 to 6.3, z: -5.3 to 2.65) ---
+    // North Back Wall (z = -5.15)
+    makeBox(11.9, h2, 0.26, mats.whiteWall, 0.35, yc2, -5.15, secondFloorGroup);
+
+    // East Wall overlooking Pool (x = 6.17, z: -5.28 to 2.68)
+    makeBox(0.26, 0.85, 7.95, mats.whiteWall, 6.17, y2Floor + 0.425, -1.3, secondFloorGroup);
+    makeBox(0.26, 0.55, 7.95, mats.whiteWall, 6.17, y2Floor + h2 - 0.275, -1.3, secondFloorGroup);
+    makeBox(0.26, 1.6, 1.4, mats.whiteWall, 6.17, y2Floor + 1.65, -4.58, secondFloorGroup);
+    makeBox(0.26, 1.6, 1.1, mats.whiteWall, 6.17, y2Floor + 1.65, 2.13, secondFloorGroup);
+    makeFramedWindow(5.45, 1.6, 0.18, secondFloorGroup, 6.17, y2Floor + 1.65, -1.15, Math.PI / 2, 3);
+
+    // Balcony Sliding Glass Wall (z = 2.62, x: -1.48 to 6.08)
+    makeBox(7.7, 0.42, 0.24, mats.whiteWall, 2.38, y2Floor + h2 - 0.21, 2.62, secondFloorGroup);
+    makeBox(0.95, h2, 0.24, mats.andesiteStone, -0.95, yc2, 2.62, secondFloorGroup);
+    makeFramedWindow(6.55, 2.58, 0.16, secondFloorGroup, 2.8, y2Floor + 1.29, 2.62, 0, 4);
+
+    // Front Balcony Glass Railing & Concrete Planter Box
+    // Planter box on outer right front balcony edge
+    makeBox(4.8, 0.42, 0.44, mats.warmConcrete, 3.85, y2Floor + 0.21, 4.48, secondFloorGroup);
+    for (let i = 0; i < 8; i++) {
+      const bush = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.24, 1),
+        i % 2 === 0 ? mats.foliageLight : mats.foliageDark
+      );
+      bush.position.set(1.75 + i * 0.6, y2Floor + 0.48, 4.48);
+      bush.castShadow = true;
+      secondFloorGroup.add(bush);
+    }
+    // Tempered Glass Balcony Railing + Matte Black Handrail
+    const balcGlassFront = new THREE.Mesh(new THREE.BoxGeometry(7.75, 1.05, 0.03), mats.railingGlass);
+    balcGlassFront.position.set(2.42, y2Floor + 0.55, 4.24);
+    secondFloorGroup.add(balcGlassFront);
+    makeBox(7.8, 0.045, 0.06, mats.blackMetal, 2.42, y2Floor + 1.08, 4.24, secondFloorGroup);
+
+    const balcGlassSide = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.05, 1.75), mats.railingGlass);
+    balcGlassSide.position.set(6.28, y2Floor + 0.55, 3.42);
+    secondFloorGroup.add(balcGlassSide);
+    makeBox(0.06, 0.045, 1.8, mats.blackMetal, 6.28, y2Floor + 1.08, 3.42, secondFloorGroup);
+
+    // Interior Lantai 2 Partition Wall & Stairwell Glass Guardrail
+    makeBox(0.16, h2, 5.2, mats.whiteWall, -1.5, yc2, 0.0, secondFloorGroup);
+    const voidRail = new THREE.Mesh(new THREE.BoxGeometry(4.05, 1.0, 0.03), mats.railingGlass);
+    voidRail.position.set(-0.45, y2Floor + 0.5, -3.52);
+    secondFloorGroup.add(voidRail);
+
+    // --- LANTAI 2 INTERIOR FURNITURE ---
+    // Master Bedroom King Bed (facing balcony / pool view)
+    makeBox(2.2, 0.32, 2.25, mats.teakWood, 2.8, y2Floor + 0.18, -0.8, secondFloorGroup);
+    makeBox(1.95, 0.24, 2.0, mats.whiteWall, 2.8, y2Floor + 0.44, -0.78, secondFloorGroup); // Mattress
+    makeBox(1.96, 0.08, 1.25, mats.fabricAccent, 2.8, y2Floor + 0.57, -0.42, secondFloorGroup); // Duvet
+    makeBox(2.8, 1.15, 0.12, mats.darkCharcoal, 2.8, y2Floor + 0.6, -1.95, secondFloorGroup); // Headboard
+    makeBox(0.5, 0.4, 0.45, mats.teakWood, 1.4, y2Floor + 0.22, -1.68, secondFloorGroup);
+    makeBox(0.5, 0.4, 0.45, mats.teakWood, 4.2, y2Floor + 0.22, -1.68, secondFloorGroup);
+    // Master Wardrobe
+    makeBox(2.6, 2.45, 0.6, mats.teakWood, 0.1, y2Floor + 1.24, -0.4, secondFloorGroup);
+
+    // Study / Second Bedroom in Left Box
+    makeBox(1.7, 0.06, 0.75, mats.teakWood, -3.55, y2Floor + 0.75, 3.65, secondFloorGroup); // Study desk by louver window
+    makeBox(0.08, 0.73, 0.7, mats.blackMetal, -4.3, y2Floor + 0.38, 3.65, secondFloorGroup);
+    makeBox(0.08, 0.73, 0.7, mats.blackMetal, -2.8, y2Floor + 0.38, 3.65, secondFloorGroup);
+    makeBox(0.52, 0.48, 0.52, mats.fabricAccent, -3.55, y2Floor + 0.26, 2.95, secondFloorGroup);
+    // Daybed in West room
+    makeBox(1.3, 0.38, 2.05, mats.fabricSofa, -4.55, y2Floor + 0.21, -0.4, secondFloorGroup);
+
+    // Balcony Lounge Chair & Coffee Table
+    makeBox(0.75, 0.38, 0.75, mats.fabricSofa, 0.35, y2Floor + 0.22, 3.55, secondFloorGroup);
+    makeBox(0.48, 0.36, 0.48, mats.teakWood, 1.25, y2Floor + 0.2, 3.55, secondFloorGroup);
+
+    // =========================================================================
+    // 8. ROOF ASSEMBLY (ATAP DATAR TROPIS MODERN + SKYLIGHT + SOLAR PANEL)
+    // =========================================================================
+    const yRoof = 6.74;
+    // Broad cantilevered eaves slab (x: -6.3 to 7.1 => w=13.4, center=0.4; z: -5.95 to 5.45 => d=11.4, center=-0.25)
+    // Split around Stairwell Skylight [x: -2.2..1.3, z: -4.95..-3.55]
+    makeBox(13.4, 0.28, 9.0, mats.whiteWall, 0.4, yRoof + 0.14, 0.95, roofGroup); // South main roof
+    makeBox(13.4, 0.28, 1.0, mats.whiteWall, 0.4, yRoof + 0.14, -5.45, roofGroup); // North strip
+    makeBox(5.8, 0.28, 1.4, mats.whiteWall, 4.2, yRoof + 0.14, -4.25, roofGroup); // East of skylight
+    makeBox(4.1, 0.28, 1.4, mats.whiteWall, -4.25, yRoof + 0.14, -4.25, roofGroup); // West of skylight
+
+    // Warm Teak Wood Soffit under Roof Overhangs + Dark Fascia Trim
+    makeBox(13.1, 0.03, 8.85, mats.teakWood, 0.4, yRoof - 0.01, 0.95, roofGroup);
+    makeBox(13.46, 0.14, 0.08, mats.darkCharcoal, 0.4, yRoof + 0.21, 5.46, roofGroup);
+    makeBox(13.46, 0.14, 0.08, mats.darkCharcoal, 0.4, yRoof + 0.21, -5.96, roofGroup);
+    makeBox(0.08, 0.14, 11.46, mats.darkCharcoal, -6.31, yRoof + 0.21, -0.25, roofGroup);
+    makeBox(0.08, 0.14, 11.46, mats.darkCharcoal, 7.11, yRoof + 0.21, -0.25, roofGroup);
+
+    // Raised Upper Architectural Parapet Crown
+    makeBox(11.6, 0.22, 0.28, mats.warmConcrete, 0.4, yRoof + 0.39, 4.5, roofGroup);
+    makeBox(11.6, 0.22, 0.28, mats.warmConcrete, 0.4, yRoof + 0.39, -5.1, roofGroup);
+    makeBox(0.28, 0.22, 9.6, mats.warmConcrete, -5.3, yRoof + 0.39, -0.3, roofGroup);
+    makeBox(0.28, 0.22, 9.6, mats.warmConcrete, 6.1, yRoof + 0.39, -0.3, roofGroup);
+
+    // Glass Skylight over Staircase
+    makeBox(3.65, 0.18, 0.1, mats.blackMetal, -0.45, yRoof + 0.35, -4.95, roofGroup);
+    makeBox(3.65, 0.18, 0.1, mats.blackMetal, -0.45, yRoof + 0.35, -3.55, roofGroup);
+    makeBox(0.1, 0.18, 1.4, mats.blackMetal, -2.22, yRoof + 0.35, -4.25, roofGroup);
+    makeBox(0.1, 0.18, 1.4, mats.blackMetal, 1.32, yRoof + 0.35, -4.25, roofGroup);
+    const skyPane = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.04, 1.35), mats.railingGlass);
+    skyPane.position.set(-0.45, yRoof + 0.44, -4.25);
+    roofGroup.add(skyPane);
+
+    // 3 Rooftop Solar Panels
+    for (let i = 0; i < 3; i++) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.06, 1.05), mats.solarPanel);
+      sp.position.set(1.2 + i * 1.85, yRoof + 0.38, -2.0);
+      sp.rotation.x = 0.16;
+      sp.castShadow = true;
+      roofGroup.add(sp);
+    }
+
+    // Warm Hidden Roof Cove LED Strip along Front Overhang
+    makeBox(12.2, 0.04, 0.05, mats.ledGlow, 0.4, yRoof - 0.02, 4.75, roofGroup, false, false);
+
+    // =========================================================================
+    // 9. LIGHTING SYSTEM (SUN + HEMISPHERE + ARCHITECTURAL WARM LIGHTS)
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x728068, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff7e8, 2.3);
+    sunLight.position.set(18, 26, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 65;
+    const d = 18;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Interior & Exterior Warm Architectural Point Lights
+    const houseLightsGroup = new THREE.Group();
+    scene.add(houseLightsGroup);
+
+    function addWarmLight(x, y, z, intensity, distance, color = 0xffbd6b) {
+      const pl = new THREE.PointLight(color, intensity, distance, 1.6);
+      pl.position.set(x, y, z);
+      houseLightsGroup.add(pl);
+      return pl;
+    }
+
+    const warmLights = [
+      addWarmLight(2.8, 3.1, 1.5, 2.2, 10),         // L1 Living room
+      addWarmLight(3.6, 3.0, -2.2, 1.8, 9),         // L1 Dining
+      addWarmLight(0.3, 3.0, 3.9, 2.0, 7),          // Main Entrance Foyer
+      addWarmLight(-6.0, 3.1, 1.2, 1.7, 9),         // Carport Downlight
+      addWarmLight(2.6, 6.3, 0.0, 2.2, 10),         // L2 Master Bedroom
+      addWarmLight(-3.6, 6.3, 2.0, 1.8, 8),         // L2 Study / Louver Glow
+      addWarmLight(2.5, 6.4, 3.6, 1.9, 8),          // L2 Balcony Soffit
+      addWarmLight(8.5, 0.5, 2.5, 2.2, 9, 0x3be4ff) // Swimming Pool Cyan Glow
+    ];
+
+    let lightsEnabled = true;
+    let currentTimeMode = 'day';
+
+    function updateLightingState() {
+      const mult = !lightsEnabled ? 0 : currentTimeMode === 'night' ? 2.1 : currentTimeMode === 'sunset' ? 1.35 : 0.45;
+      warmLights.forEach((l, i) => {
+        const base = i === 7 ? 2.4 : 2.0;
+        l.intensity = base * mult;
+      });
+      mats.ledGlow.emissiveIntensity = !lightsEnabled ? 0.05 : currentTimeMode === 'night' ? 2.6 : 1.2;
+      mats.poolGlow.emissiveIntensity = !lightsEnabled ? 0.1 : currentTimeMode === 'night' ? 2.8 : 1.1;
+    }
+
+    function setTimeMode(mode) {
+      currentTimeMode = mode;
+      if (mode === 'day') {
+        scene.background.setHex(0xdbe9f6);
+        scene.fog.color.setHex(0xdbe9f6);
+        hemiLight.color.setHex(0xeef6ff);
+        hemiLight.groundColor.setHex(0x728068);
+        hemiLight.intensity = 0.9;
+        sunLight.color.setHex(0xfff7e8);
+        sunLight.intensity = 2.35;
+        sunLight.position.set(18, 26, 16);
+        renderer.toneMappingExposure = 1.08;
+      } else if (mode === 'sunset') {
+        scene.background.setHex(0xf0b088);
+        scene.fog.color.setHex(0xe8a47c);
+        hemiLight.color.setHex(0xffc99e);
+        hemiLight.groundColor.setHex(0x52424a);
+        hemiLight.intensity = 0.72;
+        sunLight.color.setHex(0xff8a47);
+        sunLight.intensity = 2.1;
+        sunLight.position.set(-24, 9.5, 16);
+        renderer.toneMappingExposure = 1.05;
+      } else if (mode === 'night') {
+        scene.background.setHex(0x0b1322);
+        scene.fog.color.setHex(0x0b1322);
+        hemiLight.color.setHex(0x284370);
+        hemiLight.groundColor.setHex(0x10151f);
+        hemiLight.intensity = 0.42;
+        sunLight.color.setHex(0x7aa4e8);
+        sunLight.intensity = 0.38;
+        sunLight.position.set(-14, 22, -12);
+        renderer.toneMappingExposure = 1.16;
+      }
+      updateLightingState();
+    }
+
+    updateLightingState();
+
+    // =========================================================================
+    // 10. SMOOTH CAMERA PRESETS & UI INTERACTIONS
+    // =========================================================================
+    const camPresets = {
+      hero:    { pos: [17.5, 11.2, 20.5], target: [0.8, 2.8, 0.5] },
+      front:   { pos: [0.5, 5.2, 23.5],   target: [0.5, 3.3, 0.0] },
+      pool:    { pos: [17.8, 5.5, 11.5],  target: [5.5, 2.2, 1.2] },
+      balcony: { pos: [8.8, 7.6, 12.8],   target: [1.0, 4.8, 2.5] },
+      top:     { pos: [0.5, 28.0, 6.5],   target: [0.5, 1.5, 0.2] },
+      carport: { pos: [-14.5, 4.8, 14.5], target: [-3.5, 2.6, 1.5] }
+    };
+
+    let camAnim = null;
+    function flyToPreset(key) {
+      const p = camPresets[key];
+      if (!p) return;
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...p.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...p.target),
+        progress: 0
+      };
+    }
+
+    // Time buttons
+    ['day', 'sunset', 'night'].forEach((m) => {
+      document.getElementById(`time-${m}`).addEventListener('click', (e) => {
+        document.querySelectorAll('[id^="time-"]').forEach((b) => b.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        setTimeMode(m);
+      });
+    });
+
+    // Cutaway Floor Toggles
+    function setCutaway(mode) {
+      roofGroup.visible = mode === 'full';
+      secondFloorGroup.visible = mode === 'full' || mode === 'roof';
+      groundFloorGroup.visible = true;
+    }
+    [
+      ['cut-full', 'full'],
+      ['cut-roof', 'roof'],
+      ['cut-l1', 'l1']
+    ].forEach(([id, mode]) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        document.querySelectorAll('[id^="cut-"]').forEach((b) => b.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        setCutaway(mode);
+      });
+    });
+
+    // Camera Preset Buttons
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        flyToPreset(btn.dataset.cam);
+      });
+    });
+
+    // Feature toggles
+    const btnLights = document.getElementById('toggle-lights');
+    btnLights.addEventListener('click', () => {
+      lightsEnabled = !lightsEnabled;
+      btnLights.textContent = `Lampu: ${lightsEnabled ? 'ON' : 'OFF'}`;
+      btnLights.classList.toggle('active', lightsEnabled);
+      updateLightingState();
+    });
+
+    const btnRotate = document.getElementById('toggle-rotate');
+    btnRotate.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 1.1;
+      btnRotate.classList.toggle('active', controls.autoRotate);
+    });
+
+    let wireframeOn = false;
+    const btnWire = document.getElementById('toggle-wire');
+    btnWire.addEventListener('click', () => {
+      wireframeOn = !wireframeOn;
+      btnWire.classList.toggle('active', wireframeOn);
+      Object.values(mats).forEach((m) => {
+        m.wireframe = wireframeOn;
+      });
+    });
+
+    document.getElementById('reset-view').addEventListener('click', () => {
+      flyToPreset('hero');
+    });
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Hide loading screen once initialized
+    const overlay = document.getElementById('loading-overlay');
+    requestAnimationFrame(() => {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 450);
+    });
+
+    // =========================================================================
+    // 11. ANIMATION LOOP (POOL RIPPLES + SMOOTH CAMERA TRANSITION)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Gentle pool water wave animation
+      for (let i = 0; i < waterPosAttr.count; i++) {
+        const vx = waterPosAttr.getX(i);
+        const vz = waterPosAttr.getZ(i);
+        const wave = Math.sin(vx * 2.4 + t * 2.1) * 0.016 + Math.cos(vz * 1.9 + t * 1.7) * 0.016;
+        waterPosAttr.setY(i, waterBaseY[i] + wave);
+      }
+      waterPosAttr.needsUpdate = true;
+      waterGeo.computeVertexNormals();
+
+      // Smooth camera preset interpolation
+      if (camAnim) {
+        camAnim.progress = Math.min(1, camAnim.progress + 0.035);
+        const ease = 1 - Math.pow(1 - camAnim.progress, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.progress >= 1) camAnim = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
